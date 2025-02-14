@@ -41,7 +41,7 @@ alias loopback-audio-for-steamlink="pw-loopback --capture-props='media.class=Aud
 alias rvm='rbenv'
 alias epsxe-scrcpy='scrcpy -f --crop 1080:1920:0:380'
 alias connect-to-dualsense='bluetoothctl remove <dualsense-mac>; bluetoothctl power on; bluetoothctl discoverable on; bluetoothctl scan on; bluetoothctl pair <dualsense-mac>; bluetoothctl trust <dualsense-mac>;'
-alias connect-to-phone='adb connect <lan-phone-ip>; scrcpy -f;'
+alias connect-to-phone='adb connect <phone-adb-host>';
 alias connect-to-tjt='TERM=xterm-256color ssh -p <ssh-port> <ssh-target>;'
 alias s='sgpt'
 alias s1='sgpt --chat conversation_1'
