@@ -3,7 +3,7 @@
   "functionsPrefix": "joshua-tree-slack",
   "servers": [
     {
-      "command": "envmcp",
+      "command": "/usr/bin/envmcp",
       "args": [
         "npx",
         "-y",
