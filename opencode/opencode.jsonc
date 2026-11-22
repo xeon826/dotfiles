@@ -159,7 +159,7 @@
     "keepassxc": {
       "type": "local",
       "command": ["keepassxc-mcp"],
-      "enabled": true,
+      "enabled": false,
       "environment": {
         "KEEPASSXC_SOCKET": "/run/user/1000/app/org.keepassxc.KeePassXC/org.keepassxc.KeePassXC.BrowserServer",
       },
@@ -197,6 +197,24 @@
       "command": ["uvx", "--with", "mcp<2", "phone-mcp"],
       "enabled": true,
     },
+    // harshithb3304/libre-office-mcp — LibreOffice (Writer/Calc/Impress) automation over
+    // headless UNO. No registry image: build locally from ~/git_clones/libre-office-mcp
+    // (`docker build -t libreoffice-mcp ~/git_clones/libre-office-mcp`, ~min, downloads LO).
+    // Workspace ~/libreoffice-mcp mounts as /data — the ONLY folder the container sees;
+    // pass /data/... paths to tools. Rebuild the image after `git pull` in the clone.
+    "libreoffice": {
+      "type": "local",
+      "command": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-v",
+        "/home/dan/libreoffice-mcp:/data",
+        "libreoffice-mcp",
+      ],
+      "enabled": true,
+    },
     "google-ads-official": {
       "type": "local",
       "command": ["uvx", "google-ads-mcp"],
@@ -225,6 +243,19 @@
     "hyprland": {
       "type": "local",
       "command": ["node", "/home/dan/git_clones/hyprland-mcp/build/index.js"],
+      "enabled": true,
+    },
+    // regulad/vnc-mcp — desktop control over VNC (RFC6143, screen/pointer/keyboard + OCR).
+    // Target: remote VNC server <lan-vnc-host>:5900 (classic auth; ARD servers unsupported).
+    // --network=host so the container reaches the LAN target directly. The zsh wrapper
+    // sources ~/.zsh_api_keys for VNCMCP_PASSWORD — opencode's long-lived server process
+    // may lack launch-env vars, and MCP spawns inherit the SERVER env, not the terminal's.
+    "vnc": {
+      "type": "local",
+      "command": [
+        "zsh", "-c",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec docker run -i --rm --network=host -e VNCMCP_HOST=<lan-vnc-host> -e VNCMCP_PORT=5900 -e VNCMCP_PASSWORD vnc-mcp:local",
+      ],
       "enabled": true,
     },
   },
@@ -456,6 +487,7 @@
   "plugins": [
     "@aerovato/operator-opencode-v2@latest",
     "opencode-search-sessions",
+    "opencode-session-recall",
     {
       "package": "ever-opencode",
       "options": {
