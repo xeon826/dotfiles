@@ -67,7 +67,7 @@ Singleton {
         const name = root._findQueue[0];
         findProc.name = name;
         findProc.command = ["bash", "-c",
-            `find "$HOME/.local/share/icons/hicolor" /usr/share/icons/hicolor /usr/share/icons/Adwaita /usr/share/pixmaps -maxdepth 4 \\( -name '${name}.svg' -o -name '${name}.svgz' -o -name '${name}.png' -o -name '${name}.xpm' \\) -print 2>/dev/null`];
+            `find "$HOME/.local/share/icons/hicolor" "$HOME/.local/share/flatpak/exports/share/icons/hicolor" /var/lib/flatpak/exports/share/icons/hicolor /usr/share/icons/hicolor /usr/share/icons/Adwaita /usr/share/pixmaps -maxdepth 4 \\( -name '${name}.svg' -o -name '${name}.svgz' -o -name '${name}.png' -o -name '${name}.xpm' \\) -print 2>/dev/null`];
         findProc.running = true;
     }
 

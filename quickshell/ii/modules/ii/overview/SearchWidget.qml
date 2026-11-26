@@ -28,6 +28,9 @@ Item { // Wrapper
         appResults.currentIndex = 0;
     }
 
+    // Exposed for Overview.qml's cursor-nudge fallback (coordinates source).
+    readonly property Item searchField: searchBar.searchInput
+
     function focusSearchInput() {
         searchBar.forceFocus();
     }

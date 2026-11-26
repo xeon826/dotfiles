@@ -11,7 +11,14 @@ serve the stale file list from it indefinitely (new icons silently don't
 resolve). Verify with a fresh `python3` + `Gtk.IconTheme` lookup, and restart
 quickshell to clear its in-memory icon caches. The bar's window list resolves
 icons via `AppSearch.guessIcon` (desktop entry by window class → its icon
-name), whose own `find` searches `$HOME/.local/share/icons/hicolor` first.
+name), whose own `find` searches `$HOME/.local/share/icons/hicolor` first,
+then both flatpak export dirs
+(`$HOME/.local/share/flatpak/exports/share/icons/hicolor`,
+`/var/lib/flatpak/exports/share/icons/hicolor`) — keep those in the list or
+flatpak apps (Slack, Remmina) resolve no icon. A missed find is cached as `""`
+in `AppSearch._resolvedIconFiles` until the next engine reload, so after
+changing the search list, restart quickshell or re-save a config file so the
+engine reloads with a fresh cache.
 
 ## Hot corners
 
@@ -155,19 +162,34 @@ prefix before the overview opens). On focus change mid-query the runner
 migrates — text survives via the shared `LauncherSearch.query` binding,
 results reseed in `Component.onCompleted`, and the panel's `searchingText`
 resets on loader deactivation so stale text can't keep the layout view
-hidden. On open the focus grab may park keyboard on a runner-less panel, so
-`Overview.qml` starts `focusRetryTimer`: every 120ms (max ~20 ticks) it pulls
-keyboard to the focused panel's runner (`panel.focusRunner()`) until done —
-don't drop that or the input sometimes starts unfocused. Note
-`GlobalFocusGrab.hasActive()` has been observed returning false even when
-focus IS inside the panel, so the timer reliably exhausts its attempts
-(harmless no-ops). Gotcha: inside a Loader
+hidden. Keyboard contract (2026-11-26): the focused monitor's panel (the
+runner owner) claims `WlrKeyboardFocus.Exclusive` while open, others go
+`None`; `cursorNudgeTimer` then warps the cursor onto the input ~400ms after
+open via `hl.dsp.cursor.move({x=…, y=…})` (the 0.57 Lua-era cursor dispatch —
+bare `movecursor(x,y)` does not exist); the pre-nudge pointer position is
+captured first with a one-shot `hyprctl cursorpos` Process (the warp is
+deferred until the capture returns, so the saved position is genuine), and
+`restoreCursor()` warps the pointer back when the overview closes. The nudge is the empirically reliable
+mechanism: layer-shell pointer-enter grants keyboard, and it is the only grant
+path that never fails — the Exclusive grant alone still loses in the
+Super-hold+R flow (deck panels overlap at open; root cause not pinned down).
+Wayland keyboard focus cannot be requested from QML:
+`focusRetryTimer`/`forceActiveFocus` only bite once the compositor has entered
+the surface, and the HyprlandFocusGrab is inert for layer surfaces (verified
+live: on open `hyprctl activewindow` keeps the toplevel, and toplevel focus
+changes do NOT dismiss the overview). The old `OnDemand`-everywhere setup
+parked keyboard nowhere — the long-running "Super+R finder not focused" bug;
+the earlier belief that Exclusive self-closes the overview via grab-clear was
+wrong (no clear fires). **Never gate on QML `activeFocus`** as a "has
+keyboard" test: forceActiveFocus sets it optimistically on layer surfaces
+without compositor keyboard-enter (it silently ate the first nudge attempt).
+The retry timer stays as QML-side polish (harmless no-ops until the window
+activates; `GlobalFocusGrab.hasActive()` returns false while the window is
+compositor-inactive even when the input holds internal focus). Gotcha: inside
+a Loader
 `sourceComponent`, a `property alias` referencing the enclosing panel's id
 fails to compile (`Invalid alias reference. Unable to find id`) — mirror
-panel state with plain bindings declared on the panel instead. Also:
-`WlrKeyboardFocus.Exclusive` on the overview panels clears the
-HyprlandFocusGrab (`onCleared` → dismiss) — the overview self-closes; keep
-keyboard focus `OnDemand`.
+panel state with plain bindings declared on the panel instead.
 
 Cross-monitor drag & drop: QML DropAreas are scene-local, so
 `services/OverviewDnd.qml` polls `hyprctl cursorpos -j` (25ms) while a pill

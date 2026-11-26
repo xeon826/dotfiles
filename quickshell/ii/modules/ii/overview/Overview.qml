@@ -59,6 +59,75 @@ Scope {
         }
     }
 
+    // Fallback: after opening, warp the cursor onto the finder input unless a
+    // probe keypress proved real focus. Layer-shell pointer-enter then grants
+    // keyboard (the "hover the finder to focus it" workaround, automated).
+    // NOTE: QML activeFocus is NOT a valid "has keyboard" test here —
+    // forceActiveFocus sets it optimistically on layer surfaces without any
+    // compositor keyboard-enter, so it cannot gate this nudge.
+    Timer {
+        id: cursorNudgeTimer
+        interval: 400
+        repeat: true
+        property int attempts: 0
+        function kick() {
+            attempts = 0;
+            restart();
+        }
+        onTriggered: {
+            if (!GlobalStates.overviewOpen) {
+                stop();
+                return;
+            }
+            const panel = overviewScope.focusedPanel();
+            if (panel && panel.cursorNudge()) {
+                stop();
+                return;
+            }
+            attempts += 1;
+            if (attempts >= 3) {
+                attempts = 0;
+                stop();
+            }
+        }
+    }
+
+    // Cursor restore: remember where the pointer was before the overview
+    // nudged it onto the finder input, and put it back on close.
+    property var preNudgeCursor: null
+
+    function captureCursorThenMove(gx, gy) {
+        cursorPosProc.targetX = gx;
+        cursorPosProc.targetY = gy;
+        cursorPosProc.running = true;
+    }
+
+    function restoreCursor() {
+        if (!overviewScope.preNudgeCursor) return;
+        const pos = overviewScope.preNudgeCursor;
+        overviewScope.preNudgeCursor = null;
+        Hyprland.dispatch(`hl.dsp.cursor.move({x=${pos.x}, y=${pos.y}})`);
+    }
+
+    // One-shot cursor position capture for the nudge/restore pair. The warp
+    // is deferred until the capture returns so the saved position is the
+    // real pre-nudge one.
+    Process {
+        id: cursorPosProc
+        property int targetX: 0
+        property int targetY: 0
+        command: ["hyprctl", "cursorpos"]
+        stdout: StdioCollector {
+            id: cursorPosCollector
+            onStreamFinished: {
+                const m = cursorPosCollector.text.match(/(-?\d+),\s*(-?\d+)/);
+                if (m && !overviewScope.preNudgeCursor)
+                    overviewScope.preNudgeCursor = { x: parseInt(m[1]), y: parseInt(m[2]) };
+                Hyprland.dispatch(`hl.dsp.cursor.move({x=${cursorPosProc.targetX}, y=${cursorPosProc.targetY}})`);
+            }
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -76,7 +145,18 @@ Scope {
 
             WlrLayershell.namespace: "quickshell:overview"
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            // Keyboard contract: the focused monitor's panel (the one owning the
+            // search runner) claims EXCLUSIVE keyboard while open — Wayland
+            // keyboard focus can only be granted by the compositor via layer-shell
+            // keyboard-interactivity; QML forceActiveFocus (focusRetryTimer) cannot
+            // request it, and the HyprlandFocusGrab is inert for layer surfaces
+            // (toplevel focus stays put when the overview opens — verified live:
+            // activewindow kept the toplevel and focus changes did not dismiss).
+            // OnDemand parks keyboard nowhere ("have to click to focus" bug).
+            WlrLayershell.keyboardFocus: GlobalStates.overviewOpen
+                && panelWindow.screen.name === (Hyprland.focusedMonitor?.name ?? "")
+                ? WlrKeyboardFocus.Exclusive
+                : WlrKeyboardFocus.None
             color: "transparent"
 
             mask: Region {
@@ -105,6 +185,18 @@ Scope {
                 searchWidgetLoader.item?.focusSearchInput();
             }
 
+            // Returns true when nudged, false when the runner/item is not
+            // ready yet (caller retries). Unconditional — see timer comment.
+            function cursorNudge() {
+                const input = searchWidgetLoader.item?.searchField;
+                if (!input) return false;
+                const local = input.mapToItem(null, input.width / 2, Math.max(input.height / 2, 4));
+                const gx = Math.round((monitor?.x ?? 0) + local.x);
+                const gy = Math.round((monitor?.y ?? 0) + local.y);
+                overviewScope.captureCursorThenMove(gx, gy);
+                return true;
+            }
+
             Connections {
                 target: GlobalStates
                 function onOverviewOpenChanged() {
@@ -112,12 +204,14 @@ Scope {
                         searchWidgetLoader.item?.disableExpandAnimation();
                         overviewScope.dontAutoCancelSearch = false;
                         GlobalFocusGrab.dismiss();
+                        overviewScope.restoreCursor();
                     } else {
                         if (!overviewScope.dontAutoCancelSearch) {
                             searchWidgetLoader.item?.cancelSearch();
                         }
                         // Immediate attempt + bounded retries (see focusRetryTimer).
                         focusRetryTimer.kick();
+                        cursorNudgeTimer.kick();
                         GlobalFocusGrab.addDismissable(panelWindow);
                     }
                 }
