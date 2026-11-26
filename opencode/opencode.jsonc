@@ -16,6 +16,11 @@
         "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
       },
     },
+    "browseros-neo": {
+      "type": "remote",
+      "url": "http://127.0.0.1:9013/mcp",
+      "enabled": true,
+    },
     "github": {
       "type": "local",
       "command": [
@@ -32,14 +37,15 @@
         "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}",
       },
     },
-    "gmaj-prod": {
+    "gmaj": {
       "type": "remote",
       "url": "https://givemeajob.ai/api/mcp",
     },
-    "gmaj-local": {
-      "type": "remote",
-      "url": "http://localhost:3011/api/mcp",
-    },
+    // "gmaj-local": {
+    //   "type": "remote",
+    //   "url": "http://localhost:3011/api/mcp",
+    //   "enabled": false,
+    // },
     "octocode": {
       "type": "local",
       "command": ["npx", "octocode-mcp@latest"],
@@ -254,9 +260,14 @@
       "type": "local",
       "command": [
         "zsh", "-c",
-        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec docker run -i --rm --network=host -e VNCMCP_HOST=<lan-vnc-host> -e VNCMCP_PORT=5900 -e VNCMCP_PASSWORD vnc-mcp:local",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec docker run -i --rm --network=host -e VNCMCP_HOST=192.168.1.8 -e VNCMCP_PORT=5900 -e VNCMCP_PASSWORD vnc-mcp:local",
       ],
       "enabled": true,
+    },
+    "neo": {
+      "url": "http://127.0.0.1:9011/mcp",
+      "enabled": true,
+      "type": "remote",
     },
   },
   "plugin": [
@@ -493,6 +504,7 @@
       "options": {
         "everosUrl": "http://127.0.0.1:8000"
       }
-    }
+    },
+    "file:///home/dan/git_clones/opencode-time-context"
   ],
 }
