@@ -11,11 +11,18 @@ serve the stale file list from it indefinitely (new icons silently don't
 resolve). Verify with a fresh `python3` + `Gtk.IconTheme` lookup, and restart
 quickshell to clear its in-memory icon caches. The bar's window list resolves
 icons via `AppSearch.guessIcon` (desktop entry by window class → its icon
-name), whose own `find` searches `$HOME/.local/share/icons/hicolor` first,
-then both flatpak export dirs
-(`$HOME/.local/share/flatpak/exports/share/icons/hicolor`,
-`/var/lib/flatpak/exports/share/icons/hicolor`) — keep those in the list or
-flatpak apps (Slack, Remmina) resolve no icon. A missed find is cached as `""`
+name), whose own `find` roots at `AppSearch.iconSearchRoots`: the `icons/`
+tree of every `$XDG_DATA_DIRS` entry + `~/.local/share` + `/usr/share/pixmaps`
+— QIcon's search universe (all themes, not just hicolor/Adwaita) without
+QIcon's flakiness (~0.4s per unique name, cached). **`XDG_DATA_DIRS` in the
+session env carries an unexpanded literal `$HOME/...`** (systemd
+`Environment=` never expands variables) — `iconSearchRoots` expands it itself;
+keep that or the flatpak export dirs silently break. `guessIcon` also matches the
+window class against each entry's `StartupWMClass` (`DesktopEntry.startupClass`
+— not `startupWmClass`) BEFORE the fuzzy searches; that's how Chromium-fork
+window classes like `chromium-browser` resolve to `browserclaw`'s icon — keep
+that lookup ahead of fuzzy or lookalike entries (brave-browser,
+google-chrome) hijack the guess. A missed find is cached as `""`
 in `AppSearch._resolvedIconFiles` until the next engine reload, so after
 changing the search list, restart quickshell or re-save a config file so the
 engine reloads with a fresh cache.

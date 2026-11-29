@@ -1,4 +1,4 @@
 {
-  "args": "--use-angle=vulkan,--enable-features=Vulkan",
+  "args": "--use-angle=gl,--ozone-platform=x11",
   "idleTimeout": "15m"
 }

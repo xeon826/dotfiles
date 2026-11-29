@@ -146,3 +146,10 @@ hl.bind("CTRL + PRINT", dsp.exec_cmd("mkdir -p $(xdg-user-dir PICTURES)/Screensh
     { locked = true, non_consuming = true }) -- Screenshot (focused monitor) >> clipboard & file (file)
 hl.bind("CTRL + PRINT", dsp.exec_cmd("grim -o " .. focusedOutput .. " - | wl-copy"),
     { locked = true, non_consuming = true }) -- Screenshot (focused monitor) >> clipboard & file (clipboard)
+
+--#! Vocalinux dictation toggle — F12
+-- wayvnc/WLVNcc keystrokes arrive via zwp_virtual_keyboard and bypass the kernel
+-- evdev layer, so Vocalinux's own evdev grab (alt+leftbracket) never sees remote
+-- presses. Compositor-level bind + its D-Bus trigger is the remote path.
+hl.bind("F12", dsp.exec_cmd("/tmp/opencode/f12test.sh F12")) -- TEMP diagnostic, restore to vocalinux --toggle
+hl.bind("F8", dsp.exec_cmd("/tmp/opencode/f12test.sh F8")) -- TEMP diagnostic probe key
