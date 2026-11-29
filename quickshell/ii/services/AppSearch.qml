@@ -39,6 +39,25 @@ Singleton {
     // Therefore window icons NEVER go through QIcon: we locate the icon file
     // on disk (cached per name) and serve it as a file:// URL, which
     // Quickshell's IconImage (a plain Image alias) renders directly.
+    // Icon search roots = QIcon's search universe without QIcon's post-reload
+    // flakiness: every XDG data dir's icons/ tree (ALL themes, not just
+    // hicolor/Adwaita), flatpak exports, legacy pixmaps. Computed once per
+    // engine load; a missed find stays cached as "" until the next reload.
+    // NOTE: XDG_DATA_DIRS on this box carries an unexpanded literal
+    // "$HOME/..." (systemd Environment= never expands variables), so expand
+    // it ourselves or the flatpak export dirs silently break.
+    readonly property var iconSearchRoots: {
+        const home = Quickshell.env("HOME") || "";
+        const expand = d => d.startsWith("$HOME/") ? home + d.slice(6) : d;
+        const dataDirs = (Quickshell.env("XDG_DATA_DIRS") || "/usr/local/share:/usr/share")
+            .split(":").filter(d => d.length > 0).map(expand);
+        if (home && !dataDirs.includes(home + "/.local/share"))
+            dataDirs.push(home + "/.local/share");
+        const roots = [];
+        for (const d of dataDirs) roots.push(d + "/icons");
+        roots.push("/usr/share/pixmaps");
+        return roots;
+    }
     property var _resolvedIconFiles: ({}) // icon name -> absolute file path
     property var _findQueue: []
 
@@ -66,8 +85,9 @@ Singleton {
         if (findProc.running || root._findQueue.length === 0) return;
         const name = root._findQueue[0];
         findProc.name = name;
+        const quoted = root.iconSearchRoots.map(d => `'${d}'`).join(" ");
         findProc.command = ["bash", "-c",
-            `find "$HOME/.local/share/icons/hicolor" "$HOME/.local/share/flatpak/exports/share/icons/hicolor" /var/lib/flatpak/exports/share/icons/hicolor /usr/share/icons/hicolor /usr/share/icons/Adwaita /usr/share/pixmaps -maxdepth 4 \\( -name '${name}.svg' -o -name '${name}.svgz' -o -name '${name}.png' -o -name '${name}.xpm' \\) -print 2>/dev/null`];
+            `find ${quoted} -maxdepth 5 \\( -name '${name}.svg' -o -name '${name}.svgz' -o -name '${name}.png' -o -name '${name}.xpm' \\) -print 2>/dev/null`];
         findProc.running = true;
     }
 
@@ -187,6 +207,18 @@ Singleton {
         // Quickshell's desktop entry lookup
         const entry = DesktopEntries.byId(str);
         if (entry) return entry.icon;
+
+        // StartupWMClass match — apps whose window class differs from their
+        // entry id/icon (Chromium forks: browserclaw declares
+        // StartupWMClass=chromium-browser). Must run before the fuzzy
+        // searches, which otherwise hijack the guess with lookalike icons
+        // (brave-browser, google-chrome), and before anything touches the
+        // flaky QIcon path. DesktopEntry exposes StartupWMClass as
+        // "startupClass" (quickshell desktopentry.hpp; NOT startupWmClass).
+        for (const wmEntry of list) {
+            const wmClass = wmEntry.startupClass ?? "";
+            if (wmClass.length > 0 && wmClass.toLowerCase() === str.toLowerCase()) return wmEntry.icon;
+        }
 
         // Normal substitutions
         if (substitutions[str]) return substitutions[str];
