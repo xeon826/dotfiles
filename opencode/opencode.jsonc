@@ -16,11 +16,6 @@
         "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
       },
     },
-    "browseros-neo": {
-      "type": "remote",
-      "url": "http://127.0.0.1:9013/mcp",
-      "enabled": true,
-    },
     "github": {
       "type": "local",
       "command": [
@@ -37,15 +32,15 @@
         "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}",
       },
     },
-    "gmaj": {
+    "givemeajob": {
       "type": "remote",
       "url": "https://givemeajob.ai/api/mcp",
     },
-    // "gmaj-local": {
-    //   "type": "remote",
-    //   "url": "http://localhost:3011/api/mcp",
-    //   "enabled": false,
-    // },
+    "gmaj-local": {
+      "type": "remote",
+      "url": "http://localhost:3011/api/mcp",
+      "enabled": true,
+    },
     "octocode": {
       "type": "local",
       "command": ["npx", "octocode-mcp@latest"],
@@ -170,6 +165,19 @@
         "KEEPASSXC_SOCKET": "/run/user/1000/app/org.keepassxc.KeePassXC/org.keepassxc.KeePassXC.BrowserServer",
       },
     },
+    // bitwarden/mcp-server (official, npm @bitwarden/mcp-server) — wraps the Bitwarden CLI (bw,
+    // npm-global since the Arch pkg conflicts with nodejs-26). Vault ops work on a free account;
+    // org-admin tools need a Teams/Enterprise org (BW_CLIENT_ID/BW_CLIENT_SECRET, not set).
+    // BW_SESSION comes from ~/.zsh_api_keys (token expires after inactivity — refresh with
+    // `bw unlock --raw`, or the in-session unlock tool pops a zenity password dialog).
+    "bitwarden": {
+      "type": "local",
+      "command": [
+        "zsh", "-c",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec /home/dan/.npm-global/bin/mcp-server-bitwarden",
+      ],
+      "enabled": true,
+    },
     // FGRibreau/mcp-google-ads (Rust binary, rebuilt from ~/git_clones/mcp-google-ads).
     // Targets account <ads-cid>; auth via ~/.mcp-google-ads/{credentials,token}.json. See AGENTS.md.
     "google-ads": {
@@ -264,10 +272,16 @@
       ],
       "enabled": true,
     },
-    "neo": {
-      "url": "http://127.0.0.1:9011/mcp",
+    "browser-harness": {
+      "type": "local",
+      "command": ["uvx", "browser-use", "--cli-mcp"],
       "enabled": true,
-      "type": "remote",
+    },
+    "servers": {
+      "browseros-neo": {
+        "url": "http://127.0.0.1:9011/mcp",
+        "type": "remote"
+      }
     },
   },
   "plugin": [
