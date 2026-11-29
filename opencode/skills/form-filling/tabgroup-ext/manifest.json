@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "OpenCode tab anchor",
+  "version": "1.0.0",
+  "description": "Relocates agent-opened tabs (URLs carrying #opencode) into a dedicated OpenCode window and tab group so agent work never lands in the user's active window.",
+  "permissions": ["tabs", "tabGroups", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
