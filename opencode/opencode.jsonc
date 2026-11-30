@@ -243,8 +243,13 @@
     // Boards rate-limit (LinkedIn 429s ~1min); set HTTPS_PROXY here if ever needed.
     "jobspy": {
       "type": "local",
+      // protocol "legacy": mcp-jobspy (FastMCP) predates the this cycle MCP
+      // revision — OpenCode's protocol probe desyncs the stdio handshake
+      // (older local MCP servers generally want this). Needs `opencode reload`
+      // after edits here; the config watch doesn't recover the stale connection.
       "command": ["uvx", "mcp-jobspy@latest"],
       "enabled": true,
+      "protocol": "legacy",
     },
     // keanehatescoding/hyprland-mcp — Hyprland compositor control via hyprctl (80 tools:
     // windows/workspaces/monitors/keybinds, grim/slurp screenshots, hyprpaper/hypridle/
