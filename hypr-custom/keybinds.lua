@@ -121,7 +121,7 @@ hl.bind("SUPER + R", dsp.global("quickshell:overviewWorkspacesToggle")) -- Toggl
 
 hl.bind("SUPER + ALT + L", dsp.exec_cmd("loginctl lock-session"), { description = "Lock" })
 
-hl.bind("SUPER + P", dsp.exec_cmd("hyprfreeze -a --debug &>> ~/Documents/hyprfreeze_output"))
+hl.bind("SUPER + P", dsp.exec_cmd("wl-freeze -a --debug &>> ~/Documents/wl-freeze_output"))
 
 hl.unbind("SUPER + RETURN")
 
