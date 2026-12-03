@@ -1,13 +1,23 @@
 -- Custom rules (converted from custom/rules.conf)
 hl.window_rule({ match = { fullscreen = true }, border_size = 7, rounding = 0 })
 
--- Bind Claude terminal to special workspace
-hl.workspace_rule({
-    workspace = "special:opencode",
-    on_created_empty = "kitty --directory ~/git_clones --class kitty-opencode -e zsh -i -c opencode",
-    gaps_out = 30,
-})
+hl.workspace_rule({ workspace = "special:form-fill", gaps_out = 30 }) -- agent-browser scratchpad (SUPER+C; no auto-launch — repurposed from the old opencode terminal scratchpad 2026-11-30)
 hl.workspace_rule({ workspace = "special:browser", gaps_out = 30 })
+
+-- Agent browser windows (bundled Chrome-for-Testing launched by agent-browser,
+-- class from --class=agent-browser in ~/.agent-browser/config.json args; and the
+-- dedicated fills Helium instance, class from mcp-fills.zsh --class=form-fill-helium,
+-- user-data-dir ~/.config/helium-fills, port 9223): open on the special:form-fill
+-- scratchpad silently, never take initial focus, and ignore activation requests —
+-- so agent browsers can never grab the user's focus, cursor, or workspace.
+-- (Headless runs have no window; this only bites on headed runs.)
+-- Toggle the scratchpad with SUPER+C.
+hl.window_rule({
+    match = { class = "^(agent-browser|form-fill-helium)$" },
+    no_initial_focus = true,
+    workspace = "special:form-fill silent",
+    suppress_event = "activate",
+})
 
 -- Window list sidebar (Super+Tab): matches the sideleft/sideright slide rules
 -- in framework rules.lua; namespace is set in quickshell WindowList.qml

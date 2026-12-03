@@ -243,13 +243,13 @@
     // Boards rate-limit (LinkedIn 429s ~1min); set HTTPS_PROXY here if ever needed.
     "jobspy": {
       "type": "local",
-      // protocol "legacy": mcp-jobspy (FastMCP) predates the 2026-07-28 MCP
-      // revision — OpenCode's protocol probe desyncs the stdio handshake
-      // (older local MCP servers generally want this). Needs `opencode reload`
-      // after edits here; the config watch doesn't recover the stale connection.
+      // mcp-jobspy 1.5.0 (2026-11-30) speaks the 2026-07-28 protocol; the old
+      // "protocol": "legacy" pin broke the handshake when @latest upgraded
+      // past 1.4.1 (connect failed: "server supports 2026-07-28"). Needs
+      // `opencode reload` after edits here; the config watch doesn't recover
+      // the stale connection.
       "command": ["uvx", "mcp-jobspy@latest"],
       "enabled": true,
-      "protocol": "legacy",
     },
     // keanehatescoding/hyprland-mcp — Hyprland compositor control via hyprctl (80 tools:
     // windows/workspaces/monitors/keybinds, grim/slurp screenshots, hyprpaper/hypridle/
@@ -277,6 +277,20 @@
       ],
       "enabled": true,
     },
+    // openclaw/gogcli — gog MCP (Google Workspace read tools over stdio).
+    // Default policy = read-only (no --allow-write). Email routing unchanged:
+    // Thunderbird MCP stays the surface for "my emails". The zsh wrapper sources
+    // ~/.zsh_api_keys for GOG_KEYRING_PASSWORD (vnc pattern — MCP spawns inherit
+    // the server env, not the terminal's); GOG_KEYRING_BACKEND=file required in
+    // headless contexts.
+    "gog": {
+      "type": "local",
+      "command": [
+        "zsh", "-c",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; export GOG_KEYRING_BACKEND=file; exec /home/dan/.local/bin/gog --account <primary-gmail> mcp",
+      ],
+      "enabled": true,
+    },
     "browser-harness": {
       "type": "local",
       "command": ["uvx", "browser-use", "--cli-mcp"],
@@ -290,7 +304,7 @@
     },
   },
   "plugin": [
-    // "opencode-antigravity-auth@latest",
+    "opencode-antigravity-auth@latest",
     "@tarquinen/opencode-dcp@latest",
     "oh-my-opencode-slim",
     "opencode-browser",
@@ -395,6 +409,14 @@
             },
           },
         },
+        "gemini-3.1-flash-image": {
+          "name": "Gemini 3.1 Flash Image (nano-banana)",
+          "type": "image",
+        },
+        "gemini-2.5-flash-image": {
+          "name": "Gemini 2.5 Flash Image (nano-banana)",
+          "type": "image",
+        },
         "gemini-2.5-flash": {
           "name": "Gemini 2.5 Flash (Gemini CLI)",
           "limit": {
@@ -463,6 +485,22 @@
         },
       },
     },
+    // Z.AI standard (pay-as-you-go) API — provider id already has a valid key in
+    // auth.json; base endpoint is api.z.ai/api/paas/v4. Image models only: the
+    // coding-plan endpoint (zai-coding-plan provider) is a 3-model chat whitelist
+    // and can never serve image gen.
+    "zai": {
+      "models": {
+        "glm-image": {
+          "name": "GLM-Image",
+          "type": "image",
+        },
+        "cogview-4": {
+          "name": "CogView-4",
+          "type": "image",
+        },
+      },
+    },
   },
   "agent": {
     "explore": {
@@ -470,6 +508,18 @@
     },
     "general": {
       "disable": true,
+    },
+  },
+  // Built-in generate_image tool default: Z.AI GLM-Image on the standard
+  // (pay-as-you-go) API. Billed against the standard z.ai balance — coding-plan
+  // quota never covers image gen. NOTE (2026-12-01): the built-in tool itself
+  // fails for zai ("zai/zai-images does not support n" — openai-compatible
+  // image client bug); skills/image-generation/ carries the working direct-REST
+  // recipe. Registry quirk: `opencode models` may not list the image models,
+  // but generate_image still resolves them.
+  "experimental": {
+    "image_generate": {
+      "model": "zai/glm-image",
     },
   },
   // Read-only allowlists (no prompt approval). Never blanket-allow write patterns here.
@@ -521,7 +571,8 @@
     {
       "package": "ever-opencode",
       "options": {
-        "everosUrl": "http://127.0.0.1:8000"
+        "everosUrl": "http://127.0.0.1:8000",
+        "flushEvery": 10
       }
     },
     "file:///home/dan/git_clones/opencode-time-context"

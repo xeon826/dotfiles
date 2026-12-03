@@ -69,3 +69,16 @@
 # Agent skill extraction (runs after skill clustering trigger fires).
 # [strategies.extract_agent_skill]
 # enabled = true
+
+# Cost cuts (2026-11-30): agent pipeline off — extract_agent_case is one LLM
+# call per agent memcell (per tool-call cycle) and dominated DeepSeek spend.
+# Skill extraction only fires on AgentCaseExtracted events, so its trigger is
+# disabled with it. Episode + atomic-fact + profile pipelines stay on.
+[strategies.extract_agent_case]
+enabled = false
+
+[strategies.trigger_skill_clustering]
+enabled = false
+
+[strategies.extract_agent_skill]
+enabled = false

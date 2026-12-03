@@ -113,7 +113,7 @@ hl.bind("SUPER + SHIFT + K", dsp.window.swap({ direction = "up" }))
 hl.bind("SUPER + SHIFT + J", dsp.window.swap({ direction = "down" }))
 
 hl.unbind("SUPER + C")
-hl.bind("SUPER + C", dsp.workspace.toggle_special("opencode"))
+hl.bind("SUPER + C", dsp.workspace.toggle_special("form-fill")) -- Toggle form-fill scratchpad (agent browser)
 
 hl.bind("SUPER + Z", dsp.workspace.toggle_special("browser"))
 

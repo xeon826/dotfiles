@@ -14,6 +14,7 @@
 // user's tabs unless the agent recipe put it there.
 
 const MARKER = "#opencode";
+const HOME_MARK = "#agent-home";
 const GROUP_TITLE = "OpenCode";
 const GROUP_COLOR = "cyan";
 
@@ -52,11 +53,33 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     }
 
     if (!windowAlive) {
-      // First marker tab (or agent window was closed): spin up the dedicated
-      // window FROM this tab so it lands there directly. Not focused, so the
-      // user's current window keeps focus.
-      const win = await chrome.windows.create({ tabId, focused: false });
-      agentWindowId = win.id;
+      // No recorded agent window: prefer ADOPTING a pre-opened "agent home"
+      // window (see dotfiles agent-browser/agent-home.sh — it carries a
+      // sentinel tab whose URL contains #agent-home). Adopting maps nothing,
+      // so the user's focus and workspace never move. Fallback (no home
+      // window found): spin up a window FROM this tab so it lands there
+      // directly — that creation still STEALS compositor focus at map time
+      // (Hyprland focuses every new window; Chromium minimize APIs are
+      // no-ops on Wayland, verified 2026-11-30), which the fill workflow
+      // then relocates + refocuses afterwards (see form-filling SKILL.md).
+      const wins = await chrome.windows.getAll({ populate: true });
+      const home = wins.find(
+        (w) => w.tabs && w.tabs.some((t) => (t.url || "").includes(HOME_MARK))
+      );
+      if (home) {
+        agentWindowId = home.id;
+        await chrome.tabs.move(tabId, { windowId: home.id, index: -1 });
+        // Marker tab is in: drop the sentinel so it never resurfaces (the
+        // marker tab now keeps the home window alive).
+        for (const t of home.tabs) {
+          if (t.id != null && t.id !== tabId && (t.url || "").includes(HOME_MARK)) {
+            chrome.tabs.remove(t.id);
+          }
+        }
+      } else {
+        const win = await chrome.windows.create({ tabId, focused: false });
+        agentWindowId = win.id;
+      }
       groupId = null;
       await setState({ agentWindowId, groupId: null });
     } else {

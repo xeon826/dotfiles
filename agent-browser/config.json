@@ -1,4 +1,4 @@
 {
-  "args": "--use-angle=gl,--ozone-platform=x11",
+  "args": "--use-angle=gl,--ozone-platform=x11,--class=agent-browser",
   "idleTimeout": "15m"
 }
