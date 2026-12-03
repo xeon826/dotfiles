@@ -4,3 +4,6 @@ fish_variables
 hypr/monitors.conf
 /opencode/venv
 /opencode/plugins/opencode-sudo
+davmail.log
+davmail/
+*.mkv

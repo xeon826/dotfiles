@@ -98,7 +98,7 @@ base_url = ""
 # Multi-round loop tuning. Every one of these is a real field, so `everos config`
 # prints it and a TOML can set it; the legacy EVEROS_LLMMR_* env names still take
 # precedence when exported, so launch scripts keep working unchanged.
-max_rounds = 3                 # rounds before the loop stops regardless
+max_rounds = 1                 # rounds before the loop stops regardless (cost cut 2026-11-30: was 3)
 seed_topk = 50                 # candidates the original question contributes
 subq_topk = 20                 # candidates each follow-up sub-query contributes
 max_subqueries = 3             # follow-ups the decider may ask for per round

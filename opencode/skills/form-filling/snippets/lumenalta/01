@@ -1,0 +1,76 @@
+# <employer> own-careers-form fill recipe (<employer>.com/jobs/<slug>-<id>/apply) — this cycle, agent-browser MCP on fills Helium
+
+First fill of <employer>'s custom React form (NOT a standard ATS). Row 323, resume 137.
+HALT record: Step-1 advance blocked by an invisible reCAPTCHA with NO rendered widget —
+`grecaptcha.execute(0)` throws "Cannot read properties of undefined (reading 'clients')"
+(empty clients array = `grecaptcha.render()` never called on the wizard step). The wizard's
+onValid runs (RHF handleSubmit completes the valid branch, preventDefault called) and
+silently dies at the unrendered-widget execute. Verified across: synthetic click, trusted
+click ×3, direct form onSubmit (sync + awaited), direct button onClick, manual execute.
+Human click on Next is the park path (<employer> precedent: human interaction may let
+scoring/token issue).
+
+## Apply chain (Glassdoor listing → <employer> wizard)
+
+1. Listing `[data-test="applyButton"]` (synthetic .click() works) → **preferences
+   interstitial** ("set yourself up for an easier search") → click "Skip for now".
+2. Lands on a search page with the apply pane (`srs=JV_APPLYPANE`) → click the pane's
+   `[data-test="applyButton"]` again.
+3. **ResumeSourcing opt-in checkbox PRE-CHECKED** ("Allow employers to find me through
+   Indeed…") — uncheck it (consent doctrine) — AND its label covers the apply button:
+   pointer-events:none the message + container, then trusted MCP click
+   `[data-test="applyButton"]`. An "InfoGathering" dialog may mount mid-flow (its own
+   controls; don't fight the page-level button behind it).
+4. Tab NAVIGATES to `https://<employer>.com/jobs/<slug>-<id>` → "Apply now" button → the
+   4-step wizard mounts at `/apply`: Step 1 Careers profile → Step 2 Voice note →
+   Step 3 Voluntary questions → Step 4 Apply.
+
+## Step-1 field map + fill recipe
+
+Form fields by `[name=…]`: email*, name*, city*, countryCode (react-select), phone*,
+`input[type=file]` (accept `.pdf,application/pdf`), urls (LinkedIn), online_resume
+(portfolio), sponsorWorkVisa (react-select Yes/No), workArrangement (react-select:
+Employee W2 or T4 / Own registered entity / umbrella / Other), declaredYoE* (number),
+salary* (number, **"Desired rate per MONTH (USD)"** — convert the annual anchor ÷12;
+$11000/mo ≈ $132k/yr for the $120k-floor no-band rule). NO cover-letter slot.
+
+- **The agent-browser `type` tool DOES NOT resolve `[name=…]` selectors on this page** —
+  every call typed into the focused element, concatenating 8 fields into the email input
+  (caught by per-field verification; values also came back lowercased). Never batch-type
+  here.
+- **Working fill = in-eval native-setter + input + change events + reactProps `onChange`
+  direct dispatch** (`el[pk].onChange({target:{value},preventDefault(){},stopPropagation(){}})`),
+  then read back THAT field's value in the same eval.
+- **Unbound-state trap**: three fields (name, declaredYoE, salary) showed correct DOM
+  values while the wizard's validation raised "Required" on them at submit — React state
+  hadn't bound. Re-run the setter recipe per field (with focus) until validation clears;
+  the wizard's error elements read exactly "Required" (locate the owning field by walking
+  error → ancestor → input aria-label).
+- **Phone validator**: "between 6 and 16 chars, only numbers, with no spaces" — bank the
+  digits-only form ("<phone-raw>"), never the dashed display form.
+- **react-selects**: JS focus + trusted ArrowDown do NOT open the menu; a TRUSTED MCP click
+  on the select input does. Options then mount with stable ids
+  (`react-select-:rN:-option-M`) and JS `.click()` commits them. Verify via the
+  `[class*="singleValue"]` divs in document order (countryCode renders "+ 1" for USA, not
+  the label). Fiber `props.onChange(option)` FAILS here (react-select internal
+  handleInputChange expects an event contract — TypeError).
+- **Upload**: `agent_browser_upload({ selector: 'form input[type="file"]', files: [path] })`
+  → staging proof = `input.files` name+byte-size match AND the dropzone `hasFile` class flip
+  + filename text.
+- Cookie banner ("Accept All") sits over the footer — clear before clicking bottom buttons.
+
+## Wizard advance mechanics (the halt)
+
+- Step 1's "Next" (type=submit) needs a TRUSTED click (mark-then-click: set
+  `id="oc-next-target"` + scrollIntoView, then `agent_browser_click('#oc-next-target')`).
+  Synthetic clicks no-op. BUT the trusted click only fires the form submit — the wizard
+  advances only when its invisible reCAPTCHA widget renders + executes, which it never did
+  in this environment (no widget clients). Validation CAN pass (re-run the setter recipe
+  per unbound field until the "Required" errors clear) — validation passing ≠ advance.
+- Diagnostics that nailed it: capture-phase submit listener + fetch/XHR taps on window
+  (submit fired count, defaultPrevented state, zero network from onValid), handler source
+  dumps via `__reactProps$` (form onSubmit = react-hook-form handleSubmit; button onClick =
+  generic anchor/scroll wrapper calling the wizard's handler prop `b(e)`),
+  `grecaptcha.execute(0)` probe (empty clients).
+- Instrument BEFORE clicking when a submit silently fails: submit-fired count +
+  validation-error text tell you which gate you're at (validation vs captcha).

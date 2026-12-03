@@ -1,0 +1,97 @@
+# Glassdoor job-alert management (emailSettings + search-page modal) — this cycle, agent-browser MCP on fills Helium
+
+Verified end-to-end retune session: 4 city alerts deleted, 8 alerts created (Remote US + Daily),
+account min-salary preference raised to $100k. Working code shapes below.
+
+## Surfaces
+
+- Notification settings: `https://www.glassdoor.com/member/profile/emailSettings`
+  - Accordion sections: `div[data-test="<cat>-notifications-container"]` for cat in
+    job|community|review|salary|company|news-and-announcements|marketing|global.
+  - Expand: click `[data-test="accordion-container-trigger"]` inside the container (plain .click() binds).
+  - **All email toggles render `disabled` + `aria-checked="false"`** (master
+    `job-alert-notifications-all-alerts-toggle`, per-alert `job-alert-global-unsubscribe`,
+    per-type `notification-toggle` / `mobile-notification-toggle`). This is Glassdoor's
+    locked rendering, not load state — reload does not change it. Job-alert emails flow
+    regardless; alerts are managed by the alert subscriptions, not these toggles.
+  - Alerts list lives INSIDE the Jobs accordion: `.job-alert_container__2FfMb` rows with
+    title `p.body-02`, trash `[data-test="job-alert-delete-button"]`, frequency radios
+    `[data-test="job-alert-frequency"]` (DISABLED — readbacks lie; the delete dialog shows
+    the TRUE frequency), per-alert unsub toggle.
+  - NO per-alert edit affordance on this page (title is not clickable; no Edit control).
+  - "Add job alert" button `[data-test="job-notifications-add-alert-button"]` is disabled here.
+
+## Delete alert flow (works with synthetic clicks)
+
+1. `container.querySelector('[data-test="job-alert-delete-button"]').click()`
+2. Confirm dialog mounts (~1s render lag): `[data-test="delete-job-alert-cta"]` = "Yes, delete".
+3. Feedback survey mounts next: radio `input[value=NON_RELEVANT_JOBS]` + `[data-test="save-delete-reason-cta"]`.
+4. Verify in the NEXT call (count drop + title gone). Every post-click check races the render — verify on the following eval, never in the same one.
+
+## Create alert — search-page modal (the ONLY working creation path)
+
+Entry: navigate `https://www.glassdoor.com/Job/index.htm?keyword=<lane>&location=Remote,+US#opencode`
+→ click `[data-test="create-job-alert-from-nav-for-you"]`. After any save the button flips to
+"Alert saved for this search" + a `[data-test="view-job-alert-from-nav-for-you"]` View link —
+fresh navigation per lane gives a fresh create state. Modal = `[class*="modal_Modal__"]`.
+
+Inputs: `#job-alert-form-job-title-autocomplete`, `#job-alert-form-location-autocomplete`,
+radios `DAILY`/`WEEKLY` (DAILY default-checked), save `[data-test="job-alert-modal-cta-save"]`.
+
+### THE binding rule (cost ~15 min to learn)
+
+**The form state binds ONLY on suggestion PICK.** Typed text — synthetic setter+input,
+fiber `props.onChange`, or trusted CDP keys — updates the DOM but NEVER the form state;
+Save then rejects with "Please enter a job title" while the field visibly holds the text.
+
+### Listbox mounting rules
+
+- The suggestion listbox mounts ONLY when the typeahead catalog has results for the query.
+  Catalog miss => `aria-expanded` stays false, no listbox, forever. Empty result is BY DESIGN:
+  `GET /searchsuggest/typeahead/community?&source=GD_V2&rf=full&input=<query>` returns
+  `{"typeahead":[],"bowl":[]}` on a miss. **Pre-check the catalog via this API before typing** —
+  long-tail queries ("forward deployed AI engineer", "LLM engineer", "agentic AI") are empty;
+  hits carry `{suggestion, category:"jobtitle"}` rows.
+- Mount also requires the field to hold FOCUS when the debounced fetch response lands:
+  after typing, re-`.click()` + `.focus()` the input, then dump the listbox on the NEXT call.
+- Same-string retypes dedup-skip the fetch: if the field already holds the string, type a
+  DIFFERENT string (prefix/trailing char) to retrigger.
+
+### Recipe per alert (atomic blocks; re-bind tab + href-guard first)
+
+1. `agent_browser_type({ selector: "#job-alert-form-job-title-autocomplete", text: <CATALOG_STRING>, clear: true })`
+2. eval: `ti.click(); ti.focus();` on the title input.
+3. eval (NEXT call): dump listbox via `ti.getAttribute('aria-controls')` id →
+   `[role=option]` texts → pick exact (case-insensitive) by `opt.click()`.
+   First dump usually runs before the fetch lands — dump again in the next call; the
+   second dump has shown the listbox on every lane.
+4. Location: `agent_browser_type` "remote" on the location id → refocus → dump → pick "Remote, US" (always first option).
+5. Verify DAILY radio checked (modal radios are ENABLED — readback is trustworthy, unlike emailSettings radios).
+6. `[data-test="job-alert-modal-cta-save"]`.click() → modal closes = created; verify modalOpen:false next call.
+
+### Fallback ladder on catalog miss
+
+Nearest productive catalog title (verified via the API), all-distinct to avoid duplicate
+streams; document the deviation. Misses seen this cycle: "forward deployed AI engineer",
+"LLM engineer", "applied AI engineer", "AI platform engineer", "agentic AI" (this last one
+had NO reasonable proxy — skipped, not fabricated).
+
+## Account min-salary preference (no per-alert salary filter exists)
+
+The alert modal has NO salary field. The account-level lever: search page chip
+`[data-test="user-preferences-bar-salary"]` ("$30k/yr") → opens `ForYouPreferencesModal`
+("Minimum desired salary"; single input + Annually combobox). JS .click() opens it fine —
+a later trusted MCP click then errors "covered by ForYouPreferencesModal_header" (that error
+= the modal is open). Set input via `agent_browser_type` on
+`[class*="ForYouPreferencesModal"] input` → `[data-test="for-you-preferences-modal-save"]`
+→ chip reads "$100k/yr". Syncs between Glassdoor and Indeed.
+
+## THIS PAGE'S eval gotchas (cost real time; all hit this cycle)
+
+- Inputs have NO `type` attribute — `input[type=text]` selector matches nothing; filter by
+  `i.type === 'text'` (property) instead.
+- Inside `position:fixed` modals `offsetParent` is null for VISIBLE inputs — never use it
+  as a visibility filter there.
+- Top-level `const` in evals persists in the page context — IIFE-wrap fetch batches or the
+  next eval dies with "Identifier already declared".
+- Verification always on the call AFTER the click (render lag); in-block verify races.
