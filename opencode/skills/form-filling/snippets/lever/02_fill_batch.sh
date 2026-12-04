@@ -5,15 +5,15 @@
 export AGENT_BROWSER_CDP="ws://127.0.0.1:<port><ws-path>"   # re-read DevToolsActivePort EVERY session
 ab() { agent-browser --session helium "$@"; }
 
-ab fill 'input[name="name"]' '<applicant-legal-name>'
-ab fill 'input[name="email"]' '<applicant-email>'
-ab fill 'input[name="phone"]' '<applicant-phone>'
+ab fill 'input[name="name"]' "$APPLICANT_NAME"        # identity values via gmaj get_application_context
+ab fill 'input[name="email"]' "$APPLICANT_EMAIL"      # (name/email/phone/linkedin/location)
+ab fill 'input[name="phone"]' "$APPLICANT_PHONE"
 ab fill 'input[name="org"]' 'DataBank'                # current company = work-history head
-ab fill 'input[name="urls[LinkedIn]"]' 'https://linkedin.com/in/<applicant-linkedin-slug>/'
-ab fill 'input[name="location"]' 'St. Petersburg, Florida, United States'   # auto-normalizes to "St. Petersburg, FL, USA"
+ab fill 'input[name="urls[LinkedIn]"]' "$APPLICANT_LINKEDIN"
+ab fill 'input[name="location"]' "$APPLICANT_LOCATION"   # auto-normalizes to "City, ST, USA"
 ab check 'input[name="cards[<uuid>][field0]"][value="No"]'    # radios: bracketed-name CSS + value attr (see 01 inventory)
 ab select 'select[name="eeo[gender]"]' 'Male'                  # race: "Decline to self-identify"; veteran: "I am not a veteran"
-ab upload 'input[name="resume"]' "$HOME/Documents/job-search/applications/Resume-<applicant-surname>.pdf"
+ab upload 'input[name="resume"]' "$HOME/Documents/job-search/applications/<Company>-Resume.pdf"
 
 # Read-back: eval with g(sel) helper dumps values/checked; chips render filename UPPERCASE.
 # SUBMIT GATE: hCaptcha (2 iframes + h-captcha-response) must be solved BEFORE the

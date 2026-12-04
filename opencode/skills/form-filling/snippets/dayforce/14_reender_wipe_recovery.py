@@ -77,5 +77,5 @@ def verify_backnav_committed(needles):
 # Example (the MoneyGram recovery):
 #   dump_personal_info()            -> spotted confirmEmail/linkedInURL/zip empty, addr clobbered
 #   refill_fields({...})            -> re-set all four
-#   verify_backnav_committed(["<applicant-email>", "<applicant-street-address>",
+#   verify_backnav_committed(["<email from application_context>", "<street address>",
 #                             "DataBank", "givemeajob", "365 Retail Markets"])

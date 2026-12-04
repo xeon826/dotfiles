@@ -75,6 +75,6 @@ def field_set(el, value):
 # Examples:
 # kui_click('Apply')                       # landing header Apply (0x0 rect, still clickable)
 # kui_click('OK', scope='dialog')          # auto-import dialog OK -> advances to /application/resume
-# appone_upload('/home/dan/Documents/job-search/outbox/nqs/Resume-<applicant-surname>.pdf',
-#               '/home/dan/Documents/job-search/outbox/nqs/CoverLetter-<applicant-surname>.pdf')
-# field_set("document.getElementById('linkedIn')", 'https://www.linkedin.com/in/<applicant-linkedin-slug>')
+# appone_upload('/home/dan/Documents/job-search/outbox/nqs/Resume.pdf',
+#               '/home/dan/Documents/job-search/outbox/nqs/CoverLetter.pdf')
+# field_set("document.getElementById('linkedIn')", '<linkedin-url from application_context>')

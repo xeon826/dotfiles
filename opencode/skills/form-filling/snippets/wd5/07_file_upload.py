@@ -8,7 +8,7 @@
 # Both delete clicks are scoped by data-automation-id (never bare-text "Delete").
 import json, time
 
-RESUME = "/home/dan/Documents/job-search/outbox/<company-slug>/<Company>-<applicant-surname>-Resume.pdf"
+RESUME = "/home/dan/Documents/job-search/outbox/<company-slug>/<Company>-Resume.pdf"
 EXPECT_KB = "150.87"   # bytes/1024 — fingerprint of the staged file; verify after upload
 
 # 1) find the chip's scoped delete button (aria-label names the file — never click
@@ -34,7 +34,7 @@ r2 = js("""
   var still = null;
   document.querySelectorAll('div,span,p').forEach(function(e){
     if (still) return;
-    if (e.childElementCount === 0 && /<applicant-surname>-Resume\\./.test(e.textContent||'')) still = e.textContent;
+    if (e.childElementCount === 0 && /Resume\\./.test(e.textContent||'')) still = e.textContent;
   });
   return JSON.stringify({chipStillThere: !!still,
     uploadInputPresent: !!document.querySelector('input[data-automation-id=file-upload-input-ref]')});
@@ -55,9 +55,9 @@ r4 = js("""
   var out = [];
   document.querySelectorAll('div,span,p,li').forEach(function(e){
     var t = e.innerText || '';
-    if (/<applicant-surname>-Resume\\./.test(t) && t.length < 120 && out.length < 3 && t.indexOf('KB') !== -1) out.push(t.replace(/\\n+/g,' | '));
+    if (/Resume\\./.test(t) && t.length < 120 && out.length < 3 && t.indexOf('KB') !== -1) out.push(t.replace(/\\n+/g,' | '));
   });
   return JSON.stringify({chips: out});
 })()
 """)
-print("CHIP-DETAIL:", r4)   # expect "<Company>-<applicant-surname>-Resume.pdf | <EXPECT_KB> KB | Successfully Uploaded!"
+print("CHIP-DETAIL:", r4)   # expect "<Company>-Resume.pdf | <EXPECT_KB> KB | Successfully Uploaded!"

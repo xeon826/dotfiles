@@ -19,7 +19,7 @@ smartapply and the beta/applybyapplyablejobid flows — token-carried, no Indeed
 ## Resume-selection module (stale-file trap)
 
 - Radio options include the Indeed profile resumes AND stale FILE-only resumes from
-  PREVIOUS applications (seen: `Motus-<applicant-surname>-Resume.pdf`). Never select a stale one.
+  PREVIOUS applications (seen: `Motus-Resume.pdf`). Never select a stale one.
 - Swap path: **upload tool directly on the hidden `input[type=file]` CSS selector**
   (MCP `upload({selector:'input[type=file]', files:[...]})`) — the upload call itself
   binds the intercepted chooser in one step. Do NOT act-click **"Upload a different
@@ -253,7 +253,7 @@ A parked gd_vj review tab can disappear because **Submit already happened** (sub
 - Module exits via JS `el.click()` on Continue WORK on gd_vj (no trusted-click requirement
   on this variant); proof = `location.href` transitions between module routes after the
   click (client-side URL updates lag one beat).
-- Byte-proof re-proven: 161,273 B, sha256 match on BeSmartee-<applicant-surname>-Resume.pdf.
+- Byte-proof re-proven: 161,273 B, sha256 match on BeSmartee-Resume.pdf.
 - Reading the review via `main.innerText` (shell only — everything is in the iframe).
 
 ## 2026-12-02 Beacon fill-lane deltas (row 322 — lane verification pass over a parent-prep draft)
@@ -366,11 +366,11 @@ A parked gd_vj review tab can disappear because **Submit already happened** (sub
 - **Follow-up repair (same row, parked-at-review): letter rendered as a text blob — line-start `- ` dashes were STRIPPED from the stored value at paste time while all 22 `\n` survived** (raw ta.value: 2118 chars, 22 \n, `(^|\n)- ` matches 0; canonical with dashes = 2130). The render was NEVER the problem: review div is `white-space: pre-wrap` and `innerText` NL count === `textContent` NL count → newlines render for the recruiter too; the blob was purely the six unmarked principle lines wrapping marker-less in a 380px box. Diagnosis recipe: raw `ta.value` regex `(^|\n)- ` + rendered-verify via `innerText.split('\n').filter(l => l.startsWith('- '))` on the review `div.e1wnkr790`. Previous lane's "exactMatch true" was against a normalized string — exact-length alone does NOT prove dash presence.
 - **Dash-safe re-entry (proven):** build the letter as a Code-Mode lines array → inject `JSON.stringify(JSON.stringify(LINES))` → in-page `JSON.parse(...).join('\n')` (byte-exact transport, no escaped-\n class) → HTMLTextAreaElement prototype setter + input/change/blur → write-time verify (length + \n count + dashLines) → settle-reverify after ~20s → counter shows N/4000 → Continue → review div re-check (dashStartLines 6, innerText NL 22) + viewport screenshot (scrollIntoView on the section — iframe is full-height, scroll propagates to the TOP document; iframe scrollingElement stays 0).
 - **Review-Edit → module → Continue round-trip LOSES the Submit halt marker**: after return the button is still disabled + pointerEvents:none, but `data-agent-halt` is GONE (SPA re-rendered the button). Re-apply the full halt protocol (disabled + pointerEvents + marker) after ANY module excursion — AND release the whole halt at the final handoff: it blocks Josh's click too (2026-12-04 he hit pointer-events:none + the marker on the live Review page; un-halt = eval over top doc + iframes targeting `[data-agent-halt]` → removeAttribute + `style.pointerEvents=''` + `disabled=false`, verify `disabled:false` / `pe:auto` / marker absent). Mid-flow parks keep the halt; the releasing party is whoever hands off to Josh.
-- Park-state verification on review: NO radio inputs exist in the review render (selection committed upstream) — verify the resume via the Resume section's filename text (`Vyrdia-<applicant-surname>-Resume.pdf` heading + Download link), not radio reads.
+- Park-state verification on review: NO radio inputs exist in the review render (selection committed upstream) — verify the resume via the Resume section's filename text (`Vyrdia-Resume.pdf` heading + Download link), not radio reads.
 
 ## 2026-12-04 OpenSesame deltas (row 362, eighth gd_vj run — recipe held, new shapes)
 
-- Entry: `button[data-test="easyApply"]` navigated **SAME-TAB** (no new tab this run — binding survived, no re-bind needed) to `applybyapplyablejobid` → client-side to resume-selection. Stale-PDF pre-attach re-confirmed (Vyrdia's `Vyrdia-<applicant-surname>-Resume.pdf` pre-checked) — upload tool on hidden `input[type=file]` swapped in-place (label → new filename + "Uploaded just now" + radio.checked; `input.files` read 0 = known mid-render artifact).
+- Entry: `button[data-test="easyApply"]` navigated **SAME-TAB** (no new tab this run — binding survived, no re-bind needed) to `applybyapplyablejobid` → client-side to resume-selection. Stale-PDF pre-attach re-confirmed (Vyrdia's `Vyrdia-Resume.pdf` pre-checked) — upload tool on hidden `input[type=file]` swapped in-place (label → new filename + "Uploaded just now" + radio.checked; `input.files` read 0 = known mid-render artifact).
 - **Screener prefill can UNDERSHOOT the resume:** "experience building AI-powered tools, agents, or RAG systems" arrived pre-checked on the prototypes/POC option while the resume claims a production LLM rules engine (4,000+ physicians). Verify prefills against RESUME TRUTH, not just the answer bank — a stale conservative prefill costs the strongest claim. Other prefills (work-auth Yes, sponsorship No, observability option-1) verified correct.
 - Question-shape variance (this employer): 5 radio fieldsets (work-auth / sponsorship / AI-RAG tier / observability tier / US-based + in-person final interview) + 2 REQUIRED rich-text essays (LLM platforms + most substantial build w/ model names; reusable self-serve tool for non-engineers w/ adoption tracking) + LinkedIn/website text inputs prefilled from profile. NO comp/years/start/relocate/degree questions, NO demographic/EEO module (variance re-confirmed) — pay/years answers had nowhere to land, flag at handoff.
 - Essay textareas = `textarea[name="q_<hash>"]` (stable across remounts), MCP `type clear:true` binds, exact-length equality (610/699) verified after write. Essays drafted from playbook APPROVED FACTS only; humanize + ai-check gates (Human 0/27 both).

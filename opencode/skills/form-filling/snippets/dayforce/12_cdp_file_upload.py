@@ -35,5 +35,5 @@ def dayforce_upload(input_id, path):
     return name + " -> " + str(chip) + " " + str(replace)
 
 # Example:
-# dayforce_upload("jobPostingApplication_files_resume", "/home/dan/Documents/job-search/outbox/moneygram/Resume-<applicant-surname>.pdf")
-# dayforce_upload("jobPostingApplication_files_coverLetter", ".../Cover-Letter-<applicant-surname>.pdf")
+# dayforce_upload("jobPostingApplication_files_resume", "/home/dan/Documents/job-search/outbox/moneygram/Resume.pdf")
+# dayforce_upload("jobPostingApplication_files_coverLetter", ".../Cover-Letter.pdf")
