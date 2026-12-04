@@ -8,7 +8,7 @@
 --
 -- File: config/keymaps.lua
 -- Description: Key mapping configs
--- Author: Joshua <applicant-surname>
+-- Author: Josh
 -- Move around splits
 vim.keymap.set({ "i", "n" }, "<C-h>", "<C-w>h")
 vim.keymap.set({ "i", "n" }, "<C-l>", "<C-w>l")

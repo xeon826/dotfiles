@@ -41,8 +41,8 @@ def upload_b64(sel, path, name, mime='application/pdf'):
     })()""" % (name, mime, sel, n)
     return js(js_code)
 
-# print(upload_b64('#resume', '/home/dan/Documents/job-search/outbox/<employer>/Resume-<applicant-surname>.pdf', 'Resume-<applicant-surname>.pdf'))
-# -> {'chunks': 6, 'files': 1, 'name': 'Resume-<applicant-surname>.pdf', 'size': 155784}
+# print(upload_b64('#resume', '/home/dan/Documents/job-search/outbox/<employer>/Resume.pdf', 'Resume.pdf'))
+# -> {'chunks': 6, 'files': 1, 'name': 'Resume.pdf', 'size': 155784}
 # Verify staging: filename chip in body text + size == os.path.getsize(path).
 
 # NOTES:

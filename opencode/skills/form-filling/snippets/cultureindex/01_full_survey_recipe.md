@@ -74,13 +74,14 @@ behave" list, consistent across lists. Report picks as CLUSTERS only.
   truthful degree; Field may lack "General Studies" → "General".
 - Applicant questions are CHECK-IF-YES semantics ("select the box if you answer Yes"):
   unchecked = No. Check the confirmed-Yes boxes via input.click(); conviction/
-  misdemeanor boxes stay UNTOUCHED (rail + answer-bank No coincide); car/license per
-  Josh (asked — not in application_context). Verify Angular registration via
+  misdemeanor boxes stay UNTOUCHED (rail + answer-bank No coincide); car/license from
+  gmaj application_context. Verify Angular registration via
   mat-form-field ng-classes (checked boxes must be `ng-dirty ng-valid`).
 - Textareas ("List last three employers", "experience/qualifications"): prototype
   setter + InputEvent; verify length. Number input (Years in Industry): same.
 
-## Verified identity answers (this lane)
-phone <applicant-phone> · email <applicant-email> · <applicant-name> · birth 4/21 ·
-car yes · license yes (Josh-provided) · felony/misdemeanor No · related No ·
-Spanish No · office No (remote role) · Referrer skipped (broken widget, optional).
+## Identity answers (per fill)
+phone · email · name · birth month/day · car/license come from gmaj
+get_application_context — pull at fill start, never hardcode here. Survey answers
+as answered: felony/misdemeanor No · related No · Spanish No · office No (remote
+role) · Referrer skipped (broken widget, optional).

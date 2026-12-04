@@ -35,10 +35,10 @@ nohup /usr/local/bin/helium --ozone-platform=x11 \
 #    - Hidden input[type=file] accepts .pdf/.doc/.docx/.txt/.rtf — MCP upload({selector,
 #      files:[staged]}) → uploaded:1, "Upload your resume" button goes disabled.
 #      NO parse API visible in network capture, yet the parse WORKED (profile prefilled
-#      <applicant-legal-name> + phone). Lesson: network-capture absence is NOT parse-absence proof here.
+#      <legal name> + phone). Lesson: network-capture absence is NOT parse-absence proof here.
 #    - "Enter information" opens a prefilled create-profile form (first/last/phone/country from
 #      the parse). Preferred First name set to "Josh" (answer bank) → Submit → account becomes
-#      "<applicant-name>". NOTE: account display name derives from the Google identity initially
+#      "<name>". NOTE: account display name derives from the Google identity initially
 #      ("Xeon826 Xeon826") — fixed by this form.
 
 ## 4. Application form (single long page /careers/apply?pid=…; 6 nav sections):
@@ -50,7 +50,7 @@ nohup /usr/local/bin/helium --ozone-platform=x11 \
 #       is the chip button "Remove United States, Washington, Redmond". Single-hub pick keeps
 #       salary answers inside the standard US band (SF/NYC bands are higher).
 #    b) Resume: combobox (input-6) already carries the profile attachment (filename =
-#       Microsoft-<applicant-surname>-Resume.pdf). Byte-proof: open Preview → grab the preview iframe src
+#       Microsoft-Resume.pdf). Byte-proof: open Preview → grab the preview iframe src
 #       (<employer-careers-domain>/profile/<id>?export=…pdf&inline=true) → IN-PAGE
 #       fetch(url,{credentials:'include'}) → arrayBuffer → crypto.subtle SHA-256 → compare vs
 #       local staged file. Verified 166507 B, sha256 exact match.

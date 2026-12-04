@@ -40,7 +40,7 @@ await E(`(function(){
 # re-cover fields later — purge again. Its file input is #btn-forceResume; the
 # form's cover-letter input is #btn-coverLetter (in-form, no modal needed).
 await P({ key: "Escape" })
-await U({ selector: "#btn-coverLetter", files: ["/abs/Cover-Letter-<applicant-surname>.pdf"] })
+await U({ selector: "#btn-coverLetter", files: ["/abs/Cover-Letter.pdf"] })
 
 # Step-1 field ids (req <posting-id> shape): info.firstName/.lastName/.middleName/
 # .preferredName/.email/.cellPhone/.phone/.dateAvailableToStart (mask MM/DD/YYYY)/

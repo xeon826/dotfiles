@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "theme": {
+    "name": "oxocarbon"
+  },
   "mcp": {
     "firecrawl-mcp": {
       "type": "local",
@@ -280,14 +283,14 @@
     // openclaw/gogcli — gog MCP (Google Workspace read tools over stdio).
     // Default policy = read-only (no --allow-write). Email routing unchanged:
     // Thunderbird MCP stays the surface for "my emails". The zsh wrapper sources
-    // ~/.zsh_api_keys for GOG_KEYRING_PASSWORD (vnc pattern — MCP spawns inherit
-    // the server env, not the terminal's); GOG_KEYRING_BACKEND=file required in
-    // headless contexts.
+    // ~/.zsh_api_keys for GOG_KEYRING_PASSWORD + PRIMARY_EMAIL (vnc pattern — MCP
+    // spawns inherit the server env, not the terminal's); GOG_KEYRING_BACKEND=file
+    // required in headless contexts.
     "gog": {
       "type": "local",
       "command": [
         "zsh", "-c",
-        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; export GOG_KEYRING_BACKEND=file; exec /home/dan/.local/bin/gog --account <primary-gmail> mcp",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; export GOG_KEYRING_BACKEND=file; exec /home/dan/.local/bin/gog --account \"$PRIMARY_EMAIL\" mcp",
       ],
       "enabled": true,
     },

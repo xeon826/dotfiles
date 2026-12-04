@@ -69,7 +69,7 @@ for nid in q["nodeIds"]:
     d = cdp("DOM.describeNode", nodeId=nid)  # depth=1 nodes carry NO attributes
     a = dict(zip(d["node"].get("attributes", [])[::2], d["node"].get("attributes", [])[1::2]))
     if a.get("id") == "_systemfield_resume":
-        cdp("DOM.setFileInputFiles", files=["/abs/Resume-<applicant-surname>.pdf"], nodeId=nid)
+        cdp("DOM.setFileInputFiles", files=["/abs/Resume.pdf"], nodeId=nid)
 # staging proof = dropzone text swaps to "<filename> / Replace"
 
 # --- GOTCHAS ---

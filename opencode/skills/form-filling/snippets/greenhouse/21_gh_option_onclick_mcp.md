@@ -106,7 +106,7 @@ this board; bare-URL reopen drops any gh_src param from the original link.
 instantly; S3 POST runs async for ~60-90s. Mid-flight the file input DETACHES from
 the DOM (verification evals then return NOINPUT). Verify staging by:
 - network: 2x `POST grnhse-prod-jben-us-east-1.s3.amazonaws.com -> 201`
-- DOM: filename chips `Honeycomb-<applicant-surname>-Resume.pdf` / `...-Cover-Letter.pdf`
+- DOM: filename chips `Honeycomb-Resume.pdf` / `...-Cover-Letter.pdf`
   rendered in the Resume/CV + Cover Letter slots with Remove/× controls
 - store gains file-answer keys (19 → 23 keys)
 Screenshot-verify the chips before parking at Review.

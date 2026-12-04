@@ -96,7 +96,7 @@ confirmed ARMED for sign-in AND every wizard save.
   veteran/disability sections on this tenant. Ethnicity decline option = "Do not wish to declare
   (United States of America)".
 - Review forward render carries FULL role descriptions (no clamping on this tenant), staged resume +
-  CL banners with sizes, Websites auto-populated from the resume (<applicant-website>), Submit armed.
+  CL banners with sizes, Websites auto-populated from the resume (personal website per application_context), Submit armed.
 
 ## Proven-vs-failed (patchright + wd1 wizard)
 
