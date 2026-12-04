@@ -160,7 +160,7 @@
     "keepassxc": {
       "type": "local",
       "command": ["keepassxc-mcp"],
-      "enabled": false,
+      "enabled": true,
       "environment": {
         "KEEPASSXC_SOCKET": "/run/user/1000/app/org.keepassxc.KeePassXC/org.keepassxc.KeePassXC.BrowserServer",
       },

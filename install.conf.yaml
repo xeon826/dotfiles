@@ -55,6 +55,7 @@
     ~/.config/systemd/user/gwal.service: systemd/gwal.service
     ~/.config/systemd/user/eos-update-notifier.service: systemd/eos-update-notifier.service
     ~/.config/systemd/user/eos-update-notifier.timer: systemd/eos-update-notifier.timer
+    ~/.config/systemd/user/vocalinux.service: systemd/vocalinux.service
     ~/.config/quickshell: quickshell
     ~/.config/mcphub/servers.json: servers.json
     ~/.agent-browser/config.json: agent-browser/config.json

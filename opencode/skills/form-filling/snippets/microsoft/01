@@ -1,0 +1,104 @@
+# Microsoft careers (Eightfold backend) — proven fill recipe, 2026-12-04, row 311
+# Surface: fills Helium (mcp-fills.zsh) via agent-browser MCP. Patchright could NOT complete:
+#   its profile has no Google/Microsoft sessions and the careers auth dialog offers OAuth ONLY
+#   (no email+password signup route exists). Probe: "Sign in using Microsoft" opened
+#   login.microsoftonline.com empty form; "Sign in using Google" landed on accounts.google.com
+#   signin form (no session). Both = dead ends on a fresh profile. Do not burn 2FA-class walls
+#   there — pivot to the Helium fills profile (live Google session from Josh's original ceremony).
+
+## 0. Fills-instance revival (Beacon-trap fix chain, worked from a subagent lane):
+#    CDP refused on 9223 → instance dead. Relaunch EXACTLY per mcp-fills.zsh:
+nohup /usr/local/bin/helium --ozone-platform=x11 \
+  --user-data-dir="$HOME/.config/helium-fills" --class=form-fill-helium \
+  --remote-debugging-port=9223 --disable-features=OzoneBubblesUsePlatformWidgets \
+  --no-first-run --no-default-browser-check about:blank >>"$HOME/.local/state/helium-fills.log" 2>&1 &
+#    Then `agent_browser_connect({target:"9223", pinTab:true})` STILL 404s (stale baked GUID —
+#    Beacon lesson confirmed: connect never re-resolves). THE FIX THAT WORKED:
+#      shell: `opencode reload`   (re-runs mcp-fills.zsh → fresh MCP daemon → fresh ws GUID)
+#    Works from a subagent session; next agent_browser call binds to the live instance.
+
+## 1. Entry: new tab + #opencode marker, login page, click Sign in using Google.
+#    Live session → account chooser ("Josh W <primary-gmail>" link) → consent screen
+#    ("Sign in to eightfold.ai" → Continue) → OAuth popup closes itself → opener tab re-renders
+#    authed and re-presents the gates below. Normal trusted clicks throughout — NOT one-tap.
+
+## 2. Country gate ("Please review before continuing"): custom combobox (input#input-8 class
+#    select-module_select-input). Trusted type full string ("United States") → listbox mounts
+#    with 1 option → click option → Escape → verify input.value + expanded=false + invalid=false.
+#    Submit reveals 2nd block: "AI-insights visibility to Microsoft Recruiting *" radiogroup
+#      → picked No (privacy-conservative; does not affect the application) — id pattern
+#      contact_consent-contact-consent-choice-1 = No. Marketing checkboxes left UNCHECKED.
+#    Submit again → "Sign Up" dialog (OAuth-only) → close modal → page EMPTY behind it
+#      (auth IS mandatory). Header Sign-in → /candidate/login → Google again (now 1-click).
+
+## 3. Profile Bootstrapping ("Create your profile with existing information"):
+#    - Hidden input[type=file] accepts .pdf/.doc/.docx/.txt/.rtf — MCP upload({selector,
+#      files:[staged]}) → uploaded:1, "Upload your resume" button goes disabled.
+#      NO parse API visible in network capture, yet the parse WORKED (profile prefilled
+#      <applicant-legal-name> + phone). Lesson: network-capture absence is NOT parse-absence proof here.
+#    - "Enter information" opens a prefilled create-profile form (first/last/phone/country from
+#      the parse). Preferred First name set to "Josh" (answer bank) → Submit → account becomes
+#      "<applicant-name>". NOTE: account display name derives from the Google identity initially
+#      ("Xeon826 Xeon826") — fixed by this form.
+
+## 4. Application form (single long page /careers/apply?pid=…; 6 nav sections):
+#    Application location(s) | Resume | Contact Information | Candidate questions |
+#    Job specific questions | Acknowledgment
+#    a) Work location multi-select: options are hubs (Redmond / Mountain View / NYC). Option
+#       click sets aria-selected=true and the menu STAYS OPEN; synthetic Escape/outside-click/
+#       toggle-click do NOT close it (sticky). input.value STAYS EMPTY after commit — the proof
+#       is the chip button "Remove United States, Washington, Redmond". Single-hub pick keeps
+#       salary answers inside the standard US band (SF/NYC bands are higher).
+#    b) Resume: combobox (input-6) already carries the profile attachment (filename =
+#       Microsoft-<applicant-surname>-Resume.pdf). Byte-proof: open Preview → grab the preview iframe src
+#       (apply.careers.microsoft.com/profile/<id>?export=…pdf&inline=true) → IN-PAGE
+#       fetch(url,{credentials:'include'}) → arrayBuffer → crypto.subtle SHA-256 → compare vs
+#       local staged file. Verified 166507 B, sha256 exact match.
+#    c) React-controlled email: browser_fill reported ok:true but value SNAPPED BACK to the
+#       OAuth identity email. Fix = prototype setter + input/change/blur dispatch (readback then
+#       showed admin@…). ALWAYS readback every fill on this form.
+#    d) COMBOBOX IDS RENUMBER on re-render (the legal-name=No conditional fields mounting
+#       shifted input-22/25/28/31 → input-37/40/43/46 and LOST the filled values). Never cache
+#       ids across interactions — resolve by aria-labelledby text fresh at fill time, and
+#       re-verify all values in a final dump.
+#    e) Yes/No + EEO comboboxes — **HOLLOW-SELECT TRAP (Josh Submit-validated 12-04, row 311)**:
+#       trusted typing of the exact option text renders it in the SEARCH BUFFER (input.value
+#       reads back the label) but does NOT reliably bind — race/gender/work-auth stayed unbound
+#       and Josh's Submit flagged them "looks filled, treated as empty" while sponsorship +
+#       eligibility ×4 DID bind from the same recipe (inconsistent — never trust type-only).
+#       BINDING PROOF = re-open the menu and read the option's aria-selected mark (committed
+#       widgets mark their option; hollow ones mark nothing) + aria-invalid clearing on real
+#       commit. COMMIT PATH = trusted click on the combobox (opens menu) → el.click() the exact
+#       option (React delegated click binds; invalid flips true→false on real commits) → verify.
+#       POISON RULE: clicking the ALREADY-SELECTED option TOGGLES IT OFF (buffer empties,
+#       invalid=true, unbound) — closing a menu by re-clicking the selected option is how these
+#       fields hollow out. Re-select same value = no-op that leaves stale invalid marks.
+#       STICKY MENU CLOSE (bound field, must not click): el.blur() + focusout dispatch closes
+#       settled menus; synthetic outside-click dispatch (mousedown/mouseup/click bubbles on a
+#       neutral visible element) works even when blur fails; Escape / toggle-click / Tab / scroll
+#       all FAIL. Synthetic outside-click also un-sticks covers (input-52 blocked by race menu).
+#       Also: option text differs per ATS — race has NO "Decline to Self Identify" here; this
+#       form's decline equivalent is "I prefer not to answer" (answer-bank intent → per-form text).
+#    f) "Is your legal name the same as your preferred name?" = No SPAWNS required Legal
+#       First/Last fields (Contact_Information_q_cust_firstName/lastName) — fill them.
+#    g) Degree radio: name=Job_specific_questions_<req>_1 values "0.0"=Yes "1.0"=No → el.click()
+#       binds (native radio).
+#    h) Sticky applyFormFooter covers fields at viewport bottom — scrollIntoView({block:'center'})
+#       before clicking (input-61 covered until scrolled).
+#    i) NO salary / years / start-date / relocate fields exist on this form. Locked comp/years
+#       answers had nowhere to go — flag at handoff.
+#    j) Acknowledgment: 3 required checkboxes (answers-accuracy ack / DPN privacy / code of
+#       conduct) — plain el.click() binds, verify .checked.
+#    k) reCAPTCHA: INVISIBLE only (0×0 iframe + badge, empty g-recaptcha-response textarea,
+#       no challenge UI) — submit click proceeds normally.
+#    l) Park proof: sticky footer "Submit application" enabled + untouched; leave browser open.
+
+## Gotchas
+# - agent-browser press tool is agent_browser_press (NOT _press_key).
+# - eval scripts returning JSON strings: parse via marker slicing
+#   (indexOf('[{"id"') … lastIndexOf('}]') … replace/\\"/g) — regexes on the triple-escaped
+#   response are fragile; avoid literal \\" sequences in execute code (tool-call JSON layer
+#   mangles them → SyntaxError before the script even runs).
+# - No setTimeout in Code Mode — page-level awaits INSIDE eval scripts work fine
+#   (async IIFE + Promise/setTimeout runs in the page, serializes its return).
+# - Bitwarden (official server) has NO get_logins — use list({type:"items",search}) + get().

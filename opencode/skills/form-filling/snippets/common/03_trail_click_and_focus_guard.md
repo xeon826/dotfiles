@@ -33,6 +33,18 @@ agent_browser_batch({ commands: [
 - CLI fallback (env-attach route ONLY, never bare CLI):
   `AGENT_BROWSER_CDP=… AGENT_BROWSER_PIN_TAB=1 agent-browser mouse move <x> <y> --human --seed 7 --steps 14 --duration 400`.
 
+## FAILED on 2026-12-03 driver (Wurl GH submit — do not retry blind): batch `mouse move` argv
+
+`agent_browser_batch` rejected `["mouse","move","<x>","<y>","--human","--seed",...]` AND the
+plain `["mouse","move","<x>","<y>"]` shape — both error "Missing arguments for: mouse move
+(Usage: agent-browser mouse move <x> <y>)". The deliberate-trail recipe above needs
+re-verification against the current CLI before the next score-gated submit. What carried the
+Wurl submit instead: session-level `--input-mode human` (eased pointer paths are already built
+into MCP click/press) + pre-click `elementFromPoint` coverage check + trusted
+`agent_browser_click({selector})` → POST landed, /confirmation received, no 428. If a future
+submit 428s on warming alone, fix the batch argv shape first (probe `agent-browser mouse move
+5 5` via CLI to see the accepted grammar), don't conclude the warming lever failed.
+
 ## Focus guard (Workday wd5 back-re-entry class) — proven recipe
 
 After EVERY trusted click on a field/button, BEFORE typing — in-eval:
