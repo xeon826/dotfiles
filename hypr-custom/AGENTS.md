@@ -58,6 +58,10 @@ CONFIG_DIR resolves through the symlink, so all paths below work.
 - Fullscreen screenshot binds (PRINT / CTRL+PRINT in `keybinds.lua`) capture
   the **focused monitor only** (`grim -o "$(hyprctl monitors -j | jq -r
   '.[] | select(.focused) | .name')"`) — plain `grim` stitches all monitors.
+- SHIFT+PRINT (also `keybinds.lua`) captures the **focused window** to
+  `~/Pictures/Screenshots` via `hyprshot -m window` — exact-window crop for
+  windowed gamescope. Needs gamescope keyboard NOT grabbed (no `-g`, no
+  Super+G) or the key reaches the game instead of Hyprland.
 - `execs.lua` starts `wayvnc -o DP-3` — wayvnc grabs one output; pin it.
   Switch at runtime with `wayvncctl`.
 - `hyprlock.conf` renders the lock screen on every monitor but pins the

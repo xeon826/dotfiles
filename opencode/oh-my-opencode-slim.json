@@ -1,5 +1,10 @@
 {
   "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  "multiplexer": {
+    "type": "auto",
+    "layout": "main-horizontal",
+    "main_pane_size": 60
+  },
   "preset": "zai",
   "presets": {
     "zai": {

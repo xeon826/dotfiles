@@ -5,15 +5,17 @@ hl.workspace_rule({ workspace = "special:form-fill", gaps_out = 30 }) -- agent-b
 hl.workspace_rule({ workspace = "special:browser", gaps_out = 30 })
 
 -- Agent browser windows (bundled Chrome-for-Testing launched by agent-browser,
--- class from --class=agent-browser in ~/.agent-browser/config.json args; and the
+-- class from --class=agent-browser in ~/.agent-browser/config.json args; the
 -- dedicated fills Helium instance, class from mcp-fills.zsh --class=form-fill-helium,
--- user-data-dir ~/.config/helium-fills, port 9223): open on the special:form-fill
+-- user-data-dir ~/.config/helium-fills, port 9223; and the CloakBrowser fills
+-- instance, class from mcp-cloak.zsh --class=form-fill-cloak, user-data-dir
+-- ~/.config/cloak-fills, port 9224): open on the special:form-fill
 -- scratchpad silently, never take initial focus, and ignore activation requests —
 -- so agent browsers can never grab the user's focus, cursor, or workspace.
 -- (Headless runs have no window; this only bites on headed runs.)
 -- Toggle the scratchpad with SUPER+C.
 hl.window_rule({
-    match = { class = "^(agent-browser|form-fill-helium)$" },
+    match = { class = "^(agent-browser|form-fill-helium|form-fill-cloak|form-fill-patchright)$" },
     no_initial_focus = true,
     workspace = "special:form-fill silent",
     suppress_event = "activate",

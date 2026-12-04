@@ -74,3 +74,16 @@ $11000/mo ≈ $132k/yr for the $120k-floor no-band rule). NO cover-letter slot.
   `grecaptcha.execute(0)` probe (empty clients).
 - Instrument BEFORE clicking when a submit silently fails: submit-fired count +
   validation-error text tell you which gate you're at (validation vs captcha).
+
+## NEW halt class (this cycle, <tracker-row> re-run): form mounts FULLY DISABLED
+
+Re-entry after the this cycle park found a DIFFERENT wall: the wizard now mounts with ALL inputs
++ Next disabled (11/12 inputs `disabled`, submit disabled) on a FRESH BLANK load, persisting
+across reload; `recaptcha api.js` fetches 200 from the page but the anchor widget never
+renders (0 recaptcha iframes in DOM; RHF submitCount 0). Native-setter fills write values
+into the disabled inputs (readbacks look fine) but the form stays inert — this cycle's
+interactive-form recipes don't apply. Programmatic writes to disabled fields are useless:
+the wizard keeps no server draft, so parking is the only option. Josh path: open /apply in
+his OWN browser — if interactive there, fill manually (recipe fields above) and click Next;
+if locked for him too, site-side bot-block. Park note template on <tracker-row> carries the full
+field/values list.
