@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""game-saves-find — LOOKUP ONLY: propose save-sync wiring for a faugus/GSE game.
+
+Reads the ludusavi manifest (mtkennerly/ludusavi-manifest, crowd-sourced from
+PCGamingWiki) and prints the dirs to move into game-saves/<Game>/ and symlink
+back. NEVER moves, symlinks, or writes anything — follow
+~/dotfiles/game-save-sync.md ("Adding another game") steps 3-7 to actually wire.
+
+Usage: game-saves-find [--steam-id <appid>] [--prefix <faugus-prefix>] [--user <winuser>] <GameName>
+
+Requires: ludusavi. (Python stdlib only; deliberately NOT jq — system jq
+1.8.2-1's to_entries builtin returns null on objects on this box.)
+
+Why not `ludusavi find`/`backup` directly: on a Linux host both drop
+os:windows / store-gated entries and know nothing about GSE Saves mirrors, so
+they return no usable paths for a wine prefix. This script reads the same
+manifest JSON directly (`ludusavi manifest show --api`) and maps placeholders
+into the prefix itself.
+"""
+
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+FAUGUS_ROOT = os.environ.get("FAUGUS_ROOT", "/mnt/extremessd/faugus")
+
+WIN_PLACEHOLDERS = [
+    ("<winAppData>", "AppData/Roaming"),
+    ("<winLocalAppData>", "AppData/Local"),
+    ("<winLocalAppDataLow>", "AppData/LocalLow"),
+    ("<winDocuments>", "Documents"),
+    ("<savedGames>", "Saved Games"),
+    ("<winDir>", None),  # drive_c/windows
+    ("<winProgramData>", None),  # drive_c/ProgramData
+    ("<winPublic>", None),  # drive_c/users/Public
+    ("<home>", ""),  # user root
+]
+
+
+def die(msg, code=1):
+    print(f"error: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def as_list(v):
+    if v is None:
+        return []
+    return v if isinstance(v, list) else [v]
+
+
+def main():
+    args = sys.argv[1:]
+    game = steam_id = prefix = None
+    winuser = "steamuser"
+    it = iter(range(len(args)))
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--steam-id", "--prefix", "--user"):
+            if i + 1 >= len(args):
+                die(f"{a} needs a value")
+            val = args[i + 1]
+            if a == "--steam-id":
+                steam_id = val
+            elif a == "--prefix":
+                prefix = val
+            else:
+                winuser = val
+            i += 2
+        elif a in ("-h", "--help"):
+            print(__doc__.strip())
+            sys.exit(0)
+        elif a.startswith("-"):
+            die(f"unknown flag: {a} (see --help)")
+        else:
+            game = a
+            i += 1
+
+    if not shutil.which("ludusavi"):
+        die("ludusavi not installed (AUR: ludusavi-bin)")
+
+    try:
+        manifest = json.loads(
+            subprocess.run(
+                ["ludusavi", "manifest", "show", "--api"],
+                capture_output=True, text=True, check=True,
+            ).stdout
+        )
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as e:
+        die(f"could not load ludusavi manifest: {e}")
+
+    # --- entry lookup -----------------------------------------------------------
+    entry = None
+    if game and game in manifest:
+        entry = manifest[game]
+    elif game and not steam_id:
+        lc = game.lower()
+        hints = [k for k in manifest if lc in k.lower()][:5]
+        die(f"'{game}' not in manifest (exact)."
+            + (f" similar keys: {' '.join(hints)}" if hints else ""))
+    if entry is None and steam_id:
+        for k, v in manifest.items():
+            sid = (v.get("steam") or {}).get("id")
+            if sid is not None and str(sid) == steam_id:
+                game, entry = k, v
+                break
+        if entry is None:
+            die(f"no manifest entry with steam id {steam_id}")
+    if entry is None:
+        die("give <GameName> and/or --steam-id")
+
+    appid = str((entry.get("steam") or {}).get("id", "") or "")
+    if not appid and steam_id:
+        appid = steam_id
+    elif steam_id and appid != steam_id:
+        print(f"note: manifest appid {appid} overrides --steam-id {steam_id}", file=sys.stderr)
+    cloud = ", ".join((entry.get("cloud") or {}).keys()) or "-"
+    install_dirs = entry.get("installDir") or {}
+    slug = next(iter(install_dirs), "") or re.sub(r"[^A-Za-z0-9]", "", game)
+
+    # --- prefix resolution --------------------------------------------------------
+    if not prefix:
+        if not os.path.isdir(FAUGUS_ROOT):
+            die(f"no {FAUGUS_ROOT}; pass --prefix <path>")
+        raw = f"{slug} {game}".lower()
+        tokens, seen = [], set()
+        for t in re.split(r"[^a-z0-9]+", raw):
+            if len(t) >= 4 and t not in seen:
+                seen.add(t)
+                tokens.append(t)
+        matches = []
+        try:
+            dirs = sorted(os.listdir(FAUGUS_ROOT))
+        except OSError as e:
+            die(f"cannot list {FAUGUS_ROOT}: {e}")
+        for d in dirs:
+            b = d.lower()
+            if any(t in b or b in t for t in tokens):
+                matches.append(os.path.join(FAUGUS_ROOT, d))
+        if len(matches) == 0:
+            die(f"no faugus prefix matches '{game}' under {FAUGUS_ROOT} "
+                f"({', '.join(dirs)}); pass --prefix")
+        if len(matches) > 1:
+            die(f"ambiguous prefix for '{game}': {' '.join(matches)}; pass --prefix")
+        prefix = matches[0]
+    if not os.path.isdir(os.path.join(prefix, "drive_c")):
+        die(f"{prefix} does not look like a wine prefix (no drive_c)")
+
+    # --- save-path translation ------------------------------------------------------
+    win = f"drive_c/users/{winuser}"
+    gse_dir = os.path.join(prefix, win, "AppData", "Roaming", "GSE Saves")
+    rows, unresolved = [], []
+    n_found = n_total = 0
+
+    for path, spec in (entry.get("files") or {}).items():
+        n_total += 1
+        when = " | ".join(
+            "+".join(f"{k}={v}" for k, v in alt.items())
+            for alt in as_list((spec or {}).get("when"))
+        )
+        tags = ",".join(as_list((spec or {}).get("tags")))
+        ctx = f" [{when}]" if when else ""
+        if tags:
+            ctx += f" ({tags})"
+
+        # Steam Cloud path -> GSE mirror; sync the WHOLE GSE Saves dir
+        # (settings/ carries the emu identity).
+        if path.startswith("<root>/userdata/<storeUserId>") and appid:
+            found = os.path.isdir(gse_dir)
+            n_found += found
+            rows.append((
+                "✔ found" if found else "✗ not-found",
+                f"game-saves/{slug}/GSE-Saves  [steam cloud]{ctx}",
+                f'move: "{gse_dir}"',
+                f"(GSE mirror of manifest cloud path: {path})",
+            ))
+            continue
+
+        resolved = path
+        for ph, sub in WIN_PLACEHOLDERS:
+            if ph == "<winDir>":
+                resolved = resolved.replace(ph, "drive_c/windows")
+            elif ph == "<winProgramData>":
+                resolved = resolved.replace(ph, "drive_c/ProgramData")
+            elif ph == "<winPublic>":
+                resolved = resolved.replace(ph, "drive_c/users/Public")
+            else:
+                resolved = resolved.replace(ph, f"{win}/{sub}" if sub else win)
+        resolved = resolved.replace("<storeUserId>", "*")
+
+        if "<" in resolved:
+            unresolved.append(
+                f"  ? {path}{ctx}\n"
+                "      (install-dir or native path — resolve manually if the game keeps saves there)"
+            )
+            continue
+
+        full = os.path.join(prefix, resolved)
+        found = bool(glob.glob(full))
+        n_found += found
+        leaf = os.path.basename(resolved).replace("*", "<uid>")
+        rows.append((
+            "✔ found" if found else "✗ not-found",
+            f"game-saves/{slug}/{leaf}{ctx}",
+            f'move: "{full}"',
+            "",
+        ))
+
+    # --- report ----------------------------------------------------------------------
+    print("game-saves-find — LOOKUP ONLY (nothing moved/symlinked/written)")
+    print(f"game:   {game}")
+    print(f"appid:  {appid or '?'}   cloud: {cloud}   slug: {slug}")
+    print(f"prefix: {prefix}")
+    print()
+    if n_total == 0:
+        print("manifest entry has NO file paths — resolve saves manually:")
+    else:
+        print(f"proposed synced dirs (move into game-saves/{slug}/, symlink back into prefix):")
+        for mark, proposal, move, note in rows:
+            print(f"  {mark}  {proposal}")
+            print(f"      {move}")
+            if note:
+                print(f"      {note}")
+        print()
+        if n_found == 0:
+            print("  none of the manifest paths exist in the prefix yet — launch the game once, or verify manually below")
+            print()
+    if unresolved:
+        print("unresolved manifest paths:")
+        print("\n".join(unresolved))
+        print()
+    registry = entry.get("registry") or {}
+    if registry:
+        print("registry (not symlink-syncable; skip or export manually):")
+        for k in registry:
+            print(f"  {k}")
+        print()
+    slug_lc = slug.lower()
+    print("manifest misses happen (crowd-sourced) — sweep the prefix manually:")
+    print(f'  find "{prefix}/{win}/Documents" -iname "*{slug_lc}*" 2>/dev/null')
+    print(f'  find "{prefix}/{win}" -maxdepth 4 -iname "*{slug_lc}*" 2>/dev/null')
+    print('next: ~/dotfiles/game-save-sync.md § "Adding another game" steps 3-7 (this tool = step 2 only)')
+
+
+if __name__ == "__main__":
+    main()

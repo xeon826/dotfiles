@@ -13,5 +13,7 @@ hl.on("hyprland.start", function()
     -- pin stable across monitor-mode switches; switch live with `wayvnc ctl`)
     hl.exec_cmd("wayvnc -o DP-3 0.0.0.0 5900")
     hl.exec_cmd("keepassxc ~/Passwords.kdbx --keyfile ~/Documents/keyfile.keyx")
-    hl.exec_cmd("/usr/bin/vocalinux")
+    -- vocalinux intentionally NOT autostarted here: ~/.config/systemd/user/vocalinux.service
+    -- is the sole autostart surface. Both racing for the singleton flock made the
+    -- systemd unit crash-loop whenever this exec won the race.
 end)

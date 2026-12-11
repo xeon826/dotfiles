@@ -249,3 +249,16 @@ gsr captures monitors at the **KMS/DRM level** via the setcap'd `gsr-kms-server`
   whole monitor rect for fullscreen) and removes on stop. gpu-screen-recorder is
   stopped by re-running record.sh bare (pgrep branch) — overlay Stop button,
   Super+Shift+Ctrl+R (`record.sh --stop`), or any record trigger while live.
+
+## Tracked runtime config (`config.json`)
+
+`~/.config/illogical-impulse/config.json` is a dotbot symlink to the repo-root
+`config.json` (`install.conf.yaml:19`) — shell settings live in the tracked
+copy; edit there. Quickshell's `FileView` (`modules/common/Config.qml`) writes
+in place through the link, so any settings-app toggle dirties the repo working
+tree (expected; the openclaw.json atomic-rename trap does NOT apply — link
+survived a quickshell restart + config write, verified 2026-12-05). If the
+path ever turns back into a regular file, a write replaced the symlink: sync
+live → repo and re-link. Desktop widgets (clock/weather) are gated by
+`Config.options.background.widgets.clock.*` in the same file; the clock
+disable flag is `background.widgets.clock.enable`.

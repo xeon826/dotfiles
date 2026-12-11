@@ -15,6 +15,9 @@
   lands; scripts must not re-read compositor state immediately after.
 - `hyprctl workspacerules` and `hyprctl configerrors -j` are the verification
   tools for rules/config; `hyprctl monitors all -j` includes disabled outputs.
+- `hyprctl keyword` is gone in 0.57 — it answers `unknown request`, so there is
+  no runtime rule injection; rules must land in `rules.lua` and take effect via
+  `hyprctl reload` (verified 2026-12-09 while probing a Xephyr window).
 
 ## Decade workspace scheme
 

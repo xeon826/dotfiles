@@ -1,0 +1,57 @@
+#!/bin/zsh
+# nested-browser — bring up a nested X session (Xephyr + awesome) under Hyprland
+# and run a command inside it (Josh 2026-12-09).
+#
+# Usage:
+#   nested-browser             ensure the session is up, print status, exit
+#   nested-browser CMD [args]  ensure the session, then exec CMD inside it
+#                              (DISPLAY=:2, WAYLAND_DISPLAY unset)
+#   e.g. nested-browser chromium --new-window https://example.com
+#
+# The session is the container: Hyprland sees ONE window (class "Xephyr") that
+# behaves like a normal app window; awesome manages everything inside it.
+# The session is resident across runs — idempotent via pgrep guards; teardown:
+#   pkill -x awesome; pkill -x Xephyr
+#
+# Session facts (verified live 2026-12-09):
+# - awesome gets NESTED=true: rc.lua skips its startup cmds table (rc.lua:815)
+#   and builds a minimal wibar (tags + clock) instead of the polling widgets
+#   (battery/ram/cpu/fs/docker/weather/mpdarc/headset/dualsense).
+# - GL inside :2 is llvmpipe (software) on this NVIDIA-primary box: Xephyr's
+#   glamor can't drive NVIDIA (no Mesa driver) and the AMD render node fails
+#   amdgpu init (-13). WebGL reports llvmpipe; compositing runs on CPU.
+# - Hyprland eats Super combos. To use awesome's Mod4 bindings, focus the
+#   Xephyr window and press SUPER+F10 (passthrough submap — everything,
+#   including Super, reaches the nested session); SUPER+F10 again exits.
+#   Xephyr's built-in ctrl+shift grab is a fallback. Framework VM submap
+#   (Super+Alt+F1) also works.
+
+NESTED_DISPLAY=":2"
+NESTED_SCREEN="1440x920"   # minimal wibar (~20px) + 1440x900 usable
+LOG="$HOME/.local/state/nested-browser.log"
+
+mkdir -p "${LOG:h}"
+
+if ! pgrep -x Xephyr >/dev/null; then
+  nohup Xephyr "$NESTED_DISPLAY" -screen "$NESTED_SCREEN" -resizeable >>"$LOG" 2>&1 &
+  disown
+fi
+for i in {1..15}; do
+  DISPLAY="$NESTED_DISPLAY" xdpyinfo >/dev/null 2>&1 && break
+  sleep 1
+done
+if ! DISPLAY="$NESTED_DISPLAY" xdpyinfo >/dev/null 2>&1; then
+  print -u2 "nested-browser: nested X server on $NESTED_DISPLAY never came up (log: $LOG)"
+  exit 1
+fi
+if ! pgrep -x awesome >/dev/null; then
+  NESTED=true DISPLAY="$NESTED_DISPLAY" nohup awesome >>"$LOG" 2>&1 &
+  disown
+  sleep 1
+fi
+
+if (( $# )); then
+  exec env -u WAYLAND_DISPLAY DISPLAY="$NESTED_DISPLAY" "$@"
+fi
+
+print "nested session up: Xephyr $NESTED_DISPLAY ($NESTED_SCREEN) pid=$(pgrep -x Xephyr), awesome pid=$(pgrep -x awesome), log: $LOG"

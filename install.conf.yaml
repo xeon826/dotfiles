@@ -43,6 +43,7 @@
     ~/.config/ksb-nvim: ksb-nvim
     ~/.tmux.conf: tmux.conf
     ~/.local/bin/mkrep: mkrep.py
+    ~/.local/bin/nested-browser: scripts/nested-browser
     ~/.local/bin/helium: helium-wrapper.sh
     ~/.local/share/applications/helium.desktop: helium.desktop
     ~/.local/bin/freetube: freetube/freetube

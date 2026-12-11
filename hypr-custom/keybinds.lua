@@ -102,6 +102,7 @@ hl.unbind("SUPER + SHIFT + S")
 hl.bind("SUPER + SHIFT + S", dsp.window.move({ workspace = "special:special", follow = false })) -- Send to scratchpad
 hl.unbind("SUPER + SHIFT + Z")
 hl.bind("SUPER + SHIFT + Z", dsp.window.move({ workspace = "special:browser", follow = false })) -- Send to scratchpad
+hl.bind("SUPER + SHIFT + U", dsp.window.move({ workspace = "special:form-fill", follow = false })) -- Send to form-fill scratchpad (SHIFT+C is close)
 
 hl.bind("SUPER + ALT + S", dsp.global("quickshell:regionScreenshot")) -- Screen snip
 hl.bind("SUPER + ALT + S", dsp.exec_cmd("qs -p " .. QS_PATH .. " ipc call TEST_ALIVE || pidof slurp || hyprshot --freeze --clipboard-only --mode region --silent")) -- [hidden] Screen snip (fallback)

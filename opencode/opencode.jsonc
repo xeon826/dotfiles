@@ -42,7 +42,7 @@
     "gmaj-local": {
       "type": "remote",
       "url": "http://localhost:3011/api/mcp",
-      "enabled": true,
+      "enabled": false,
     },
     "octocode": {
       "type": "local",
@@ -276,7 +276,7 @@
       "type": "local",
       "command": [
         "zsh", "-c",
-        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec docker run -i --rm --network=host -e VNCMCP_HOST=192.168.1.8 -e VNCMCP_PORT=5900 -e VNCMCP_PASSWORD vnc-mcp:local",
+        "set -a; source ~/.zsh_api_keys >/dev/null 2>&1; exec docker run -i --rm --network=host -e VNCMCP_HOST=<lan-vnc-host> -e VNCMCP_PORT=5900 -e VNCMCP_PASSWORD vnc-mcp:local",
       ],
       "enabled": true,
     },

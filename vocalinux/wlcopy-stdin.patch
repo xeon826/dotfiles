@@ -1,0 +1,19 @@
+--- a/vocalinux/text_injection/text_injector.py
++++ b/vocalinux/text_injection/text_injector.py
+@@ -1404,9 +1404,15 @@
+             cmd = ["wl-copy"]
+             if sensitive and self._wl_copy_supports_sensitive():
+                 cmd.append("--sensitive")
+-            cmd.append(text)
++            # Pipe the text via stdin (as the xclip/xsel branches do) instead
++            # of passing it as an argument: argument mode breaks on text that
++            # starts with "-" (wl-copy parses it as an option and exits 1),
++            # and the resulting one-shot health-cache demotion silently
++            # replaces wl-copy with xclip for the rest of the process lifetime
++            # -- an X11 clipboard a native Wayland window never reads.
+             subprocess.run(
+                 cmd,
++                input=text,
+                 check=True,
+                 stdout=subprocess.DEVNULL,
+                 stderr=subprocess.DEVNULL,

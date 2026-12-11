@@ -21,6 +21,19 @@ hl.window_rule({
     suppress_event = "activate",
 })
 
+-- Kitty (the opencode TUI): oh-my-opencode-slim's multiplexer spawns subagent
+-- panes via `kitten @ launch --keep-focus`, but kitty still fires an
+-- xdg-activation request on the launch when the kitty OS window is unfocused —
+-- with misc:focus_on_activate=true Hyprland honored it, ripping focus + cursor
+-- from whatever app was active on every subagent pane spawn (2026-12-09).
+-- Block app-initiated activation only; user focus (click, new-window spawn,
+-- alt-tab, keybind dispatch — e.g. SUPER+O monitor moves with follow+warp) is
+-- unaffected and must keep working.
+hl.window_rule({
+    match = { class = "^kitty$" },
+    suppress_event = "activate",
+})
+
 -- Window list sidebar (Super+Tab): matches the sideleft/sideright slide rules
 -- in framework rules.lua; namespace is set in quickshell WindowList.qml
 hl.layer_rule({ match = { namespace = "quickshell:windowList" }, animation = "slide left" })
