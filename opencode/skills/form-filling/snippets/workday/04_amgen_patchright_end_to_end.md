@@ -24,6 +24,7 @@ for why this surface (input attestation arms on Patchright).
   or JS `el.focus(); el.select();` + `browser_type` (per-char typing replaces the selection).
 - `browser_file_upload` = setInputFiles semantics: a second single-path call REPLACES the
   FileList — multi-file staging must pass ALL paths in ONE call.
+- **`browser_wait_for({time})` does NOT sleep on the Code Mode bridge** (returns in seconds regardless of the ms value — <tenant> outage-poll incident this cycle): real waits go through a shell `sleep`/poll loop.
 - `browser_network_requests({})` caps at 500 entries; count-diff is meaningless once
   saturated — landing state is the verdict channel.
 

@@ -1,0 +1,70 @@
+# JazzHR (applytojob.com / Resumator) — agent-browser MCP, fills-Helium
+
+First encounter: Return — Senior Full-Stack Engineer (<tracker-row>), this cycle, parked AT
+REVIEW. Entry via Indeed viewjob "Apply on company site" → AOCS thirdpartysignin →
+`https://<co>.applytojob.com/apply/<jobid>/<slug>?source=INDE` (opens in NEW tab —
+`tab list` → `tab_switch({tab:"tN"})` → append `#opencode` via eval
+`location.href = location.href + "#opencode"`).
+
+## Form shape
+
+- Single-page POST form (`#form_submit_new_resume`), server-rendered Rails (Resumator).
+  NO React state — plain HTML inputs commit instantly on MCP `type`, no re-render churn,
+  no settle decay. Verify = simple value readback.
+- Hidden machine inputs: `form_id`, `resumator-subdomain-value`, `resumator-job-value`,
+  `resumator-source-value`, `resumator-application-id`, `resumator-sfdc-id`,
+  `MAX_FILE_SIZE`, `resumator-detect-mobile`, `linkedin-profile` (vestigial, no UI).
+- Honeypot `dv_deputy` — leave EMPTY always.
+- Questionnaire fields: name `resumator-questionnaire[<num>]`, id
+  `resumator-questionnaire-q<num>` — resolve by id.
+- Required marks: First/Last/Email/Phone/Resume. Address/City/State/Postal optional.
+- This variant: salary text field, 2 essay textareas, NO cover-letter slot, NO EEO, NO
+  work-auth questions, NO parsed-work-history render (§3 gate N/A — nothing to diff).
+
+## Working sequence (typed MCP calls)
+
+```js
+// identity + address + salary — direct type, values stick
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-firstname-value', text: 'Josh', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-lastname-value', text: '<lastname>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-email-value', text: '<email>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-phone-value', text: '<phone>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-address-value', text: '<street>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-city-value', text: '<city>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-state-value', text: '<ST>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-postal-value', text: '<zip>', clear: true });
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-questionnaire-q3116554', text: '$148,000', clear: true });
+// essays — insertText preserves newlines; exact-length readback is the proof
+await tools['agent-browser'].agent_browser_type({ selector: '#resumator-questionnaire-q3116527', text: essay1, clear: true });
+const len = await tools['agent-browser'].agent_browser_eval({ script: 'document.getElementById("resumator-questionnaire-q3116527").value.length' });
+// resume — upload DIRECTLY on the hidden file input, never click the styled Attach link
+await tools['agent-browser'].agent_browser_upload({ selector: '#resumator-resume-value', files: ['<staged path>'] });
+```
+
+## Staging proof (differs from other ATS)
+
+`input.files.length === 1 && files[0].name === '<canonical>.pdf'` on
+`#resumator-resume-value` is the ONLY staging proof — **no filename chip renders in
+`innerText`** (the native input is hidden behind the "Attach resume / Paste resume"
+links, so Chrome's shadow filename text never hits the DOM text). Don't grep for the
+filename in body text and don't conclude failure from its absence.
+
+## Submit / park
+
+- Submit = anchor `#resumator-submit-resume` ("SUBMIT APPLICATION"), enabled at park.
+- Human Check* = reCAPTCHA v2 VISIBLE checkbox — human click before submit;
+  `#g-recaptcha-response` length 0 until solved. **Expiry while parked (this cycle
+  verified): after ~20 min parked the widget shows "Verification expired. Check the
+  checkbox again" — the human re-checks it; staged DOM state survives expiry, but a
+  tab RELOAD kills the staged file upload. Park report must say: re-check captcha,
+  never reload.**
+- Cookiebot-style analytics banner (`button.tracking-consent-button.reject` = REJECT
+  ALL) — click per consent rails; dismissal unmounts within ~2s (re-probe before
+  concluding it failed).
+- NO server-side draft for guest applicants — park keeps the fills instance alive.
+- PROVEN OUTCOME (this cycle): receipt "Josh, we've received your resume!" (noreply@applytojob.com
+  → admin@ inbox, 18:06:45Z this cycle) = post-submit confirmation → <tracker-row> submitted, no re-drive
+  (dup-submit guard). Receipt lands on the APPLICANT EMAIL USED ON THE FORM — may be non-Gmail:
+  searchMessages from:<token> must span all folders (INBOX-scoped search missed it).
+  Return variant adds a REQUIRED post-submit Work Culture Survey ("application considered
+  complete" only after it) — flag at handoff, Josh action.

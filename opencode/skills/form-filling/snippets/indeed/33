@@ -1,0 +1,43 @@
+# indeed/33 — applybyapplyablejobid: armed-review resume swap + letter (this cycle, <tracker-row>, parked)
+
+## Variant shape (Harness/Giving, member-session, fresh iaUid entry)
+- Entry: viewjob `a[data-testid=viewjob-indeed-apply]` → navigate anchor href directly (JS click no-ops) → preflight-check.
+- Preflight cards: Contact / Resume (chip + "Section incomplete" flag even when a file is staged) / Employer questions "N of M Autofilled". Single Continue button routes to the INCOMPLETE section; flow: preflight → questions/1 → review (resume module NEVER renders in the walk).
+- questions/1 = whole screener on this variant: Pronouns (optional text), Current company* (prefill = previous response; verify vs resume work history), Location (city only)*, LinkedIn link*. Then Continue jumps STRAIGHT to review-module (100%).
+
+## Resume-swap (stale sibling carryover caught by render signature, not filename)
+1. Review iframe (srcdoc, same-origin, `iframe[title="Application preview"]`) buttons: Edit(contact) / Download / Edit(resume) / <filename> / Edit(questions) / Add(supporting docs). Section order: Contact → Resume → Questions → Supporting documents.
+2. **Resume-Edit MUST be identified precisely = the button AT index-of-Download + 1.** A loose "Edit whose ancestors contain 'Resume'" locator hits the CONTACT Edit → routes to contact-info-module. The Edit-walk then ALWAYS restarts at contact → location (Update) → review (loop ×N, module never reaches resume).
+3. Precise Edit click lands TOP-LEVEL route `/form/resume-selection-module/resume-selection` ("Review your resume", chip "Uploaded N minutes ago" + full render text). NOTE route name: resume-selection-MODULE — deep-linking `/form/resume-module/resume-selection` BOUNCES to review.
+4. "Use a different resume" JS click reveals Choose-a-resume dialog + hidden `input[type=file]` (accept .pdf,.doc,.docx, no id/name). MCP upload by CSS selector `input[type=file]` — NEVER click "Upload a resume" first.
+5. Staging proof: "Uploaded just now" chip + render signature flip. Then Continue → review rebuilds.
+
+## Byte-proof (review Download link, in-frame fetch — async IIFE DOES resolve on agent-browser evals)
+const f=document.querySelector('iframe[title="Application preview"]');const doc=f.contentDocument;
+const a=[...doc.querySelectorAll('a')].find(e=>e.innerText.trim()==='Download');
+const r=await doc.defaultView.fetch(a.href,{credentials:'include'});
+const buf=await r.arrayBuffer();
+const hex=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+// magic: String.fromCharCode(...new Uint8Array(buf).slice(0,5)) === '%PDF-'
+Compare size+sha256 vs local `sha256sum` of the staged lane-private file. 11th consecutive byte-proof.
+
+## Cover letter (Supporting documents → Add → TOP-LEVEL /form/resume-module/additional-documents)
+- "Write a cover letter" radio pre-checked, visible textarea (no id — tag it `data-lane-tag` first), 0/4000 counter, Remove button.
+- MCP type clear:true with REAL \n joins (never literal backslash-n). Verify: value.length === expected, counter text, settle re-verify (Mosaic decay), then Continue.
+- **Append trap (this cycle <tracker-row> repair): MCP type clear:true SILENTLY NO-OPPED on this Mosaic textarea — the "replace" pasted ONTO the old text (1295+1300=2595, counter read 2595 — the read-back line-map caught the fusion). Repair: in-eval native-setter clear (`Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'')` + input event) → verify len 0 + counter 0 → re-paste → full-value read-back EXACT-EQUALITY vs canonical + per-line length map (catches append/fusion instantly). Always diff the full value, never trust length alone (a wrong-append can coincidentally match no expected length but line structure is the tell).**
+- Letter renders under Supporting documents on the review.
+
+## ARMED-REVIEW HAZARD (row-688 doctrine, reinforced)
+- On this variant Submit is ENABLED at first render (disabled:false, pe:auto) with 2 reCAPTCHA Enterprise iframes mounted — the invisible challenge can pass ANY time and fire the submit. A fully-valid review = live bomb.
+- Work order: swap resume FIRST (Edit navigates away = defuses), letter SECOND, gates THIRD (byte-proof, parsed-content canaries in ONE eval), then screenshot + button state + tab list and HAND OFF IMMEDIATELY. Zero wait-polls on review.
+
+## Parsed-content gate (§3) on render-only surface
+- One eval: slice iframe innerText Resume→Supporting-documents, regex the expected per-row fill canaries + all company names IN-PAGE (no globals pass between Code Mode evals — globalThis throws).
+- Row headers render compact (`Company · dates` + title line); descriptions render as running paragraphs AFTER the whole header block — canary regexes over the whole zone are the check, not per-row visual blocks.
+
+## Other
+- Job-alert consent ("Get email updates for the latest … jobs") renders on the review top doc — UNCHECKED = declined (consent rails); verify `[checked]` states at park.
+- Profile-location module (Country/Zip/City,State/Street "Not shown to employers") routes through contact Continue — verify vs bank address, Update. It re-renders EVERY Edit-walk pass; values persist.
+- Contact email read-only (account email + fraud-mask note) — flag at handoff.
+- "Preparing review" state: bodyLen ~200, no buttons; <employer> reload re-lands here on THIS variant (does NOT route to resume-selection). Fresh iaUid re-entry (viewjob → apply anchor) also lands straight at review. The ONLY resume-swap door is the precise review Edit.
+- Draft survival: server-committed per module Continue (contact/location/questions/resume/letter) — review park survives browser death.

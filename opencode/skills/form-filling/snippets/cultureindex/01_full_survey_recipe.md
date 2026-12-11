@@ -85,3 +85,19 @@ phone · email · name · birth month/day · car/license come from gmaj
 get_application_context — pull at fill start, never hardcode here. Survey answers
 as answered: felony/misdemeanor No · related No · Spanish No · office No (remote
 role) · Referrer skipped (broken widget, optional).
+
+## Variant — chips-only link (this cycle, Return <tracker-row>)
+A direct role-scoped link (`/s/<code>` from a post-submit receipt) can skip stages
+0/1/3 entirely: 2 trait grids → end screen — no job-select, no identity, no
+registration (contact + resume already on file from the ATS app). Ran on browsermcp
+(Josh's active Chrome tab, his explicit surface pick) instead of agent-browser:
+- **browsermcp eval is SINGLE-LINE** — a multiline `eval "..."` breaks the
+  one-command-per-line parser (every JS line becomes a phantom command). Write the
+  whole arrow fn on one line; single quotes inside the double-quoted arg.
+- Word matching: normalize both sides (`toLowerCase`, non-alpha → space) to absorb
+  case/hyphen variants; guard 'likable'/'likeable'. 60/59 picks wrote + held
+  (settle re-verify passed both pages), Next (`/next\s*page/i` on button innerText)
+  advanced, end screen exact.
+- The cookie-consent UI on the end screen (Reject All / Confirm Choices / Accept
+  All buttons, 3 hidden radiogroups, stray inputs) is NOT survey questions — don't
+  mistake it for scale/slider stages (there were none in this variant).
