@@ -218,6 +218,16 @@ A parked gd_vj review tab can disappear because **Submit already happened** (sub
   behind/Keep/Ran/Delivered, project-name dashes → hyphen. Leave en-dashes (date ranges,
   official cert names). Audit visible text only (strip tags + entities).
 
+## this cycle Please & Thank You deltas (<tracker-row>, ninth+ gd_vj run — parked at review, `.staging/please-and-thank-you/review-park.png`)
+
+- **DIRECT-TO-REVIEW fresh-entry variant re-confirmed** (<employer> class): Easy Apply JS-click → same-tab smartapply → straight to `/form/review-module` at 100%. NO questions/EEO/salary/years/degree/consent modules — salary/years/degree answers have nowhere to land (flag at handoff). Letter slot PRESENT (Supporting documents → Add). Contact email = Indeed account email, read-only (fraud-mask note).
+- **Pin-flip FALSE-LOSS trap (NEW, extends <employer> pin-flip + <employer> lessons):** a sibling lane's navigation renumbered tab indices and stole the daemon pin WHILE the flow sat at additional-documents — the settle-reverify probe landed on the SIBLING's tab and read `TEXTAREA_COUNT:0`, which looks exactly like paste loss. Recovery: `tab list` by URL pattern (never remembered index) → the flow tab was alive at the same route with the letter INTACT (1703/1703). Rule: **a settle-probe failure on a contested browser is a PIN diagnosis first, a data-loss conclusion never** — re-bind + origin-guarded re-read before any repair attempt.
+- Contested-lane hygiene that worked: every acting eval carried an in-script `location.href` origin+route guard after the flip was detected; zero wrong-tab writes across the recovery.
+- **atob byte-exact paste route (first-try, 1703/1703):** shell `base64 -w0` the staged letter → carry the b64 as a Code-Mode constant → in-page `atob(...)` → `HTMLTextAreaElement.prototype` setter + input/change/blur → verify length + NL count (matches `wc -l` incl. trailing newline) + tail + `Kind regards,\n<legal-name>` anchor + no literal backslash-n. The 0/4000 counter parent-walk probe read COUNTER_NOT_FOUND on this variant — counter is OPTIONAL proof here; exact-length + tail + anchors carry it.
+- Byte-proof 11th consecutive: in-frame `fetch(downloadHref,{credentials:'include'})` + `crypto.subtle` SHA-256 vs local — 163,647 B exact match. Selector gotcha: attribute values with spaces MUST be quoted (`a[aria-label="Download resume"]`) — unquoted multi-word values throw SyntaxError.
+- Letter render verified on the forward review render by content anchors (all paragraphs + signature block + 3 contact lines back-to-back); `Supporting documents` is the LAST review section — nothing un-filled behind it.
+- reCAPTCHA = 4 frames mounted, Submit `disabled:true` in its pre-challenge cycle at park; no halt markers applied (nothing to release). 688 hands-off discipline held: no wait-polls after the final validity check.
+
 ## Failed / do-not-retry (accumulated)
 
 - Clicking **"Upload a different file"** (or any styled upload button) BEFORE the upload

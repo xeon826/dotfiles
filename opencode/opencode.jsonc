@@ -58,7 +58,7 @@
         "--metadata",
         "AWS_REGION=us-east-1",
       ],
-      "enabled": true,
+      "enabled": false,
     },
     "stripe": {
       "type": "remote",

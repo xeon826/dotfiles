@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# wl-freeze wrapper — PipeWire audio resync after unfreezing a game.
+#
+# Proton/winepulse games keep their audio NODE inside the pipewire-pulse
+# server process (outside the frozen tree). On SIGCONT the stream's link
+# state wedges: pipewire-pulse floods "OVERFLOW channel:0" and game audio
+# goes permanently choppy/skipping (no self-heal). wl-freeze's own
+# detachAudio only matches in-process libpipewire clients (client pid in the
+# frozen tree), so this path is unprotected. After the real script reports
+# "Resumed", destroy + recreate the game's stream links — fresh link
+# negotiation resets the stream. Validated live 2026-12-11 (A/B: identical
+# 180s freezes, no kick = OVERFLOW flood, kick = 0).
+#
+# Canonical copy: ~/dotfiles/scripts/wl-freeze (dotbot-linked to ~/.local/bin,
+# which shadows /usr/bin/wl-freeze via PATH — keybinds need no changes).
+#
+# ANR suppression: a SIGSTOPped tree can't answer Hyprland's Wayland ping, and
+# after misc:anr_missed_pings missed pings (default 5 ≈ 7.5s) the compositor
+# pops its Wait/Terminate dialog (Terminate = SIGKILL). ANRManager has no
+# per-pid exemption (verified @ v0.57.2), so on "Suspended" this wrapper flips
+# misc:enable_anr_dialog off via hyprctl eval and re-enables it on "Resumed"
+# once no tracked freeze remains (state: ~/.local/state/wl-freeze-anr.pids;
+# stale pids pruned). While disabled the compositor stops pinging entirely, so
+# the frozen window also skips the dimmed "not responding" rendering. Edge
+# cases: a hyprctl reload while frozen reverts the flag to its default true
+# (config is unset) until the next toggle; a process that dies while frozen
+# leaves ANR off until the next wrapper run prunes it.
+set -u
+
+REAL=/usr/bin/wl-freeze
+ANR_PIDS="${XDG_STATE_HOME:-$HOME/.local/state}/wl-freeze-anr.pids"
+
+DEBUG=0
+for a in "$@"; do
+  if [[ "$a" == "--debug" ]]; then DEBUG=1; break; fi
+done
+dbg() { (( DEBUG )) && echo "[DEBUG][resync] $*" >&2; return 0; }
+anrdbg() { (( DEBUG )) && echo "[DEBUG][anr] $*" >&2; return 0; }
+
+# --- Hyprland ANR dialog suppression around tracked freezes ---
+# A frozen tree can't answer the compositor's ping, so without this Hyprland
+# pops its Wait/Terminate dialog after misc:anr_missed_pings (~7.5s default).
+# The value is re-read by the compositor every tick, so eval lands live.
+
+anr_set() {
+  if hyprctl eval "hl.config({ misc = { enable_anr_dialog = $1 } })" >/dev/null 2>&1; then
+    anrdbg "enable_anr_dialog = $1"
+  else
+    anrdbg "hyprctl eval failed; enable_anr_dialog unchanged"
+  fi
+}
+
+anr_track() {  # $1 = newly frozen root pid
+  mkdir -p -- "$(dirname -- "$ANR_PIDS")"
+  [[ -f "$ANR_PIDS" ]] || : >"$ANR_PIDS"
+  grep -qxFe "$1" "$ANR_PIDS" || printf '%s\n' "$1" >>"$ANR_PIDS"
+  anr_set false
+}
+
+anr_untrack() {  # $1 = thawed root pid; prune stale, restore when none left
+  local pid=$1 p st keep=""
+  [[ -f "$ANR_PIDS" ]] || { anr_set true; return 0; }
+  while read -r p; do
+    [[ -n "$p" && "$p" != "$pid" ]] || continue
+    if [[ -d "/proc/$p" ]]; then
+      st=$(ps -p "$p" -o state= 2>/dev/null)
+      if [[ "${st:-}" == T ]]; then
+        keep+="$p"$'\n'
+      else
+        anrdbg "pid $p thawed outside the wrapper, dropping"
+      fi
+    else
+      anrdbg "pid $p died while frozen, pruning"
+    fi
+  done <"$ANR_PIDS"
+  if [[ -n "$keep" ]]; then
+    printf '%s' "$keep" >"$ANR_PIDS"
+    anrdbg "still frozen: $(echo "$keep" | tr '\n' ' ')"
+  else
+    rm -f -- "$ANR_PIDS"
+    anr_set true
+  fi
+}
+
+# Upward PPid ancestry walk: is <pid> inside the frozen tree rooted at <root>?
+in_tree() {
+  local p=$1 root=$2 depth=0
+  while [[ -n "$p" && "$p" != 1 && "$p" != 0 && $depth -lt 40 ]]; do
+    [[ "$p" == "$root" ]] && return 0
+    p=$(awk '/^PPid:/{print $2}' "/proc/$p/status" 2>/dev/null)
+    ((depth++))
+  done
+  return 1
+}
+
+audio_resync() {
+  local root=$1 candidates nid appid matched nodes_json rows link out_port in_port
+
+  for bin in pw-dump pw-cli pw-link jq awk; do
+    command -v "$bin" >/dev/null 2>&1 || { dbg "$bin missing, skipping resync"; return 0; }
+  done
+
+  # Audio stream nodes with an owning app pid. media.class Stream/* keeps
+  # gamescope's video nodes out; the app pid ties the node to the game.
+  candidates=$(pw-dump 2>/dev/null | jq -r '
+    .[] | select(.type == "PipeWire:Interface:Node")
+    | select((.info.props["media.class"] // "") | startswith("Stream/"))
+    | select(.info.props["application.process.id"] != null)
+    | "\(.id) \(.info.props["application.process.id"])"') || return 0
+  dbg "stream-node candidates: $(echo "$candidates" | tr '\n' ';')"
+  [[ -n "$candidates" ]] || return 0
+
+  matched=""
+  while read -r nid appid rest; do
+    [[ -n "$nid" ]] || continue
+    if in_tree "$appid" "$root"; then
+      dbg "match: node $nid (app pid $appid)"
+      matched+=" $nid"
+    fi
+  done <<< "$candidates"
+  [[ -n "$matched" ]] || { dbg "no frozen-tree audio nodes, nothing to do"; return 0; }
+  nodes_json=$(echo "$matched" | tr -s ' ' '\n' | sed '/^$/d' | jq -sc '.') || return 0
+  dbg "matched nodes:$matched"
+
+  rows=$(pw-dump 2>/dev/null | jq -r --argjson nodes "$nodes_json" '
+    .[] | select(.type == "PipeWire:Interface:Link")
+    | select([.info["output-node-id"], .info["input-node-id"]]
+      | any(. as $n | $nodes | index($n)))
+    | "\(.id) \(.info["output-port-id"]) \(.info["input-port-id"])"') || return 0
+  dbg "links to reset: $(echo "$rows" | tr '\n' ';')"
+
+  while read -r link out_port in_port; do
+    [[ -n "$link" ]] || continue
+    pw-cli destroy "$link" >/dev/null 2>&1 && dbg "destroyed link $link"
+  done <<< "$rows"
+  sleep 1
+  while read -r link out_port in_port; do
+    [[ -n "$link" ]] || continue
+    if pw-link "$out_port" "$in_port" >/dev/null 2>&1; then
+      dbg "relinked $out_port -> $in_port"
+    else
+      dbg "relink $out_port -> $in_port failed, retrying once"
+      sleep 1
+      pw-link "$out_port" "$in_port" >/dev/null 2>&1 && dbg "relinked on retry" \
+        || dbg "relink failed; stream may renegotiate on its own"
+    fi
+  done <<< "$rows"
+  return 0
+}
+
+# --- main: pass through to the real script, act on unfreezes ---
+OUT=$("$REAL" "$@" 2>&1); RC=$?
+printf '%s\n' "$OUT"
+
+# The real script prints "Suspended <name> (PID <n>)" / "Resumed <name> (PID <n>)".
+if [[ "$OUT" =~ Suspended\ .*\ \(PID\ ([0-9]+)\) ]]; then
+  anr_track "${BASH_REMATCH[1]}"
+elif [[ "$OUT" =~ Resumed\ .*\ \(PID\ ([0-9]+)\) ]]; then
+  anr_untrack "${BASH_REMATCH[1]}"   # restore the dialog before the resync sleeps
+  audio_resync "${BASH_REMATCH[1]}"
+fi
+
+exit "$RC"
