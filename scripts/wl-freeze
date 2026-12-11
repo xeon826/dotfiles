@@ -11,8 +11,10 @@
 # negotiation resets the stream. Validated live 2026-12-11 (A/B: identical
 # 180s freezes, no kick = OVERFLOW flood, kick = 0).
 #
-# Canonical copy: ~/dotfiles/scripts/wl-freeze (dotbot-linked to ~/.local/bin,
-# which shadows /usr/bin/wl-freeze via PATH — keybinds need no changes).
+# Canonical copy: ~/dotfiles/scripts/wl-freeze (dotbot-linked to ~/.local/bin).
+# Keybinds must call the wrapper by ABSOLUTE PATH: Hyprland's PATH has no
+# ~/.local/bin, so a bare "wl-freeze" in a keybind resolves to /usr/bin/wl-freeze
+# and this wrapper silently never runs (hit 2026-12-11).
 #
 # ANR suppression: a SIGSTOPped tree can't answer Hyprland's Wayland ping, and
 # after misc:anr_missed_pings missed pings (default 5 ≈ 7.5s) the compositor
@@ -29,6 +31,8 @@ set -u
 
 REAL=/usr/bin/wl-freeze
 ANR_PIDS="${XDG_STATE_HOME:-$HOME/.local/state}/wl-freeze-anr.pids"
+TARGET_PIDS="${XDG_STATE_HOME:-$HOME/.local/state}/wl-freeze-target.pid"
+RETARGETED_PID=""
 
 DEBUG=0
 for a in "$@"; do
@@ -148,16 +152,88 @@ audio_resync() {
   return 0
 }
 
+# --- gamescope re-target: freeze the game subtree, not the compositor ---
+# Freezing a gamescope tree SIGSTOPs gamescope AND its internal XWayland; on
+# SIGCONT the X server exits and both gamescope and the game abort with
+# _XIOError on their very next X call (observed twice 2026-12-11, Onimusha —
+# both rainy-session freezes; heavy GPU in-flight state at freeze time is the
+# plausible but unproven trigger). Instead, when the active window is owned by
+# gamescope, freeze its non-Xwayland child (the `gamescope -- <cmd>` tree,
+# e.g. faugus-launcher -> wine -> game): gamescope keeps compositing (screen
+# shows the last frame, Hyprland pings answered — no ANR risk at all) while
+# the game + full wine tree freeze identically. The chosen pid is stored in
+# TARGET_PIDS so the next toggle resumes it even if focus moved. ANR
+# suppression is unnecessary (and skipped) for re-targeted freezes; the audio
+# resync still works (it walks pid ancestry from the resumed root).
+
+is_gamescope() {  # $1 = pid
+  ps -p "$1" -o comm= 2>/dev/null | grep -q '^gamescope'
+}
+
+game_child_of() {  # $1 = gamescope pid -> its non-Xwayland child pid
+  ps -o pid=,comm= --ppid "$1" 2>/dev/null \
+    | awk '$2 !~ /^Xwayland$/{print $1; exit}'
+}
+
+resolve_retarget() {  # prints the pid to freeze, or nothing
+  local pid
+  # pending re-target: resume the stored pid regardless of active window
+  if [[ -f "$TARGET_PIDS" ]]; then
+    pid=$(<"$TARGET_PIDS")
+    if [[ -n "$pid" && "$(ps -p "$pid" -o state= 2>/dev/null)" == T ]]; then
+      dbg "resuming stored retarget pid $pid"
+      echo "$pid"; return 0
+    fi
+    dbg "stored retarget pid $pid gone/thawed, discarding"
+    rm -f -- "$TARGET_PIDS"
+  fi
+  # fresh resolution: is the active window owned by gamescope?
+  command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+  pid=$(hyprctl activewindow -j 2>/dev/null | jq -r '.pid // empty') || return 0
+  [[ -n "$pid" ]] || return 0
+  is_gamescope "$pid" || return 0
+  pid=$(game_child_of "$pid")
+  if [[ -z "$pid" ]]; then
+    dbg "gamescope root but no non-Xwayland child; freezing full tree"
+    return 0
+  fi
+  mkdir -p -- "$(dirname -- "$TARGET_PIDS")"
+  printf '%s\n' "$pid" >"$TARGET_PIDS"
+  echo "$pid"
+}
+
 # --- main: pass through to the real script, act on unfreezes ---
-OUT=$("$REAL" "$@" 2>&1); RC=$?
+ARGS=("$@")
+OUT_ARGS=()
+for a in "${ARGS[@]}"; do
+  if [[ "$a" == "-a" ]]; then
+    pid=$(resolve_retarget)
+    if [[ -n "$pid" ]]; then
+      RETARGETED_PID=$pid
+      dbg "gamescope root detected; re-targeting freeze to game subtree pid $pid"
+      OUT_ARGS+=(-p "$pid")
+    else
+      OUT_ARGS+=("$a")
+    fi
+  else
+    OUT_ARGS+=("$a")
+  fi
+done
+
+OUT=$("$REAL" "${OUT_ARGS[@]}" 2>&1); RC=$?
 printf '%s\n' "$OUT"
 
 # The real script prints "Suspended <name> (PID <n>)" / "Resumed <name> (PID <n>)".
-if [[ "$OUT" =~ Suspended\ .*\ \(PID\ ([0-9]+)\) ]]; then
-  anr_track "${BASH_REMATCH[1]}"
-elif [[ "$OUT" =~ Resumed\ .*\ \(PID\ ([0-9]+)\) ]]; then
+if [[ "$OUT" =~ Resumed\ .*\ \(PID\ ([0-9]+)\) ]]; then
+  [[ -n "$RETARGETED_PID" ]] && rm -f -- "$TARGET_PIDS"
   anr_untrack "${BASH_REMATCH[1]}"   # restore the dialog before the resync sleeps
   audio_resync "${BASH_REMATCH[1]}"
+elif [[ "$OUT" =~ Suspended\ .*\ \(PID\ ([0-9]+)\) ]]; then
+  if [[ -n "$RETARGETED_PID" ]]; then
+    anrdbg "gamescope re-target: compositor stays alive, ANR suppression skipped"
+  else
+    anr_track "${BASH_REMATCH[1]}"
+  fi
 fi
 
 exit "$RC"
