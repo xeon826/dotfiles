@@ -32,7 +32,7 @@
   "session": {
     "sidebar": "hide",
     "scrollbar": false,
-    "thinking": "hide",
+    "thinking": "show",
     "verbosity": "high"
   },
   "animations": true

@@ -267,6 +267,22 @@
       "command": ["node", "/home/dan/git_clones/hyprland-mcp/build/index.js"],
       "enabled": true,
     },
+    // JuaanReis/pepeScraper — 4chan thread search. Upstream is a CLI only (no MCP
+    // server in the repo); thin FastMCP stdio wrapper written locally at
+    // ~/dotfiles/opencode/mcp/pepescraper-mcp.py (canonical copy in this repo): runs
+    // main.py from ~/git_clones/pepeScraper in a subprocess with banner/colors off,
+    // exposes search_4chan + list_boards. The clone's .venv holds the MINIMAL real
+    // deps — requirements.txt is a pip-freeze dump, never install it. Gotchas:
+    // scraper needs httpx[http2] (Client(http2=True)); mcp<2 pinned (2.x renamed
+    // FastMCP→MCPServer).
+    "pepescraper": {
+      "type": "local",
+      "command": [
+        "/home/dan/git_clones/pepeScraper/.venv/bin/python",
+        "/home/dan/dotfiles/opencode/mcp/pepescraper-mcp.py",
+      ],
+      "enabled": true,
+    },
     // regulad/vnc-mcp — desktop control over VNC (RFC6143, screen/pointer/keyboard + OCR).
     // Target: remote VNC server <lan-vnc-host>:5900 (classic auth; ARD servers unsupported).
     // --network=host so the container reaches the LAN target directly. The zsh wrapper

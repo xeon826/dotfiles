@@ -84,3 +84,21 @@ in the filename = upload moment). Read-only; useful for the keep-vs-withdraw+rea
   carried a notes line naming the req + creation date — that note was the first clue the
   this cycle attempt had gone further than the skill's captcha-halt record implied. Read vault
   notes for prior-attempt context BEFORE assuming a fresh signup.
+
+## Delta (2nd tenant, later this cycle — parked draft, submitted in between)
+
+- **Adjudicate submitted-state BEFORE walking any flow.** A draft parked mid-wizard can be
+  submitted by the human in between sessions (the sanctioned final-click path). Re-entry then
+  lands the login DIRECTLY on `?mode=submit_apply` — "Your application was submitted
+  successfully" / "You are currently submitted to this job" — with the Dashboard Past Job
+  Submittals row reading Status **Received Submission** + a **Withdraw** action (Withdraw
+  exists only on submitted apps). Two independent surfaces (banner + dashboard row) = system
+  of record; STOP, never re-fill, never re-enter the req (double-apply hazard).
+- **hCaptcha differential, same tenant ×2 surfaces:** the entry gate drew a DETERMINISTIC
+  drag-puzzle twice on Helium/agent-browser but passed INVISIBLY on patchright real Chrome
+  (no widget mounted; `h-captcha-response=P1_…` pass token visible in the post-login redirect
+  URL). Same CDP-channel artifact class as Workday's InteractionBroker attestation — iCIMS
+  entry gates join the patchright carve-out list. Consistent-but-unproven: a parked fill's
+  final-step "renders EMPTY (0 fields/0 buttons)" on Helium/agent-browser is plausibly the
+  same attestation-class render suppression — re-verify on patchright when the flow is still
+  open; never reach it here to compare (already submitted).

@@ -91,3 +91,68 @@ FILLED work row (the walk climbed from education into the work section and click
 first Delete in DOM order); always enumerate all delete buttons with y-positions and
 verify the owning section before clicking**; regex `\d` in inline browser-eval strings
 from large Code Mode programs (split-based id math instead).
+
+## RE-WALK (2026-12-11, row 574 re-dispatch — same tenant, same req)
+
+- **Parse-era rows persist server-side.** Re-entry via useMyLastApplication showed all
+  9 work rows + resume chip ("Successfully Uploaded!") already on screen — these are the
+  AUTOFILL-PARSE rows from account creation (stale old-resume prose, e.g. "owner of DDX
+  Assist"), NOT the 12-10 manual fill (that was client-side and lost as recorded). So a
+  resumed draft = verify-and-REPAIR in place, not refill: rewrite roleDescription
+  textareas via browser_fill (tag first: data-ab-row=N on all textareas in one eval,
+  then fill `[data-ab-row="N"]`), 9/9 byte-exact verified by length+head+tail.
+- **Degree select-one recipe (proven):** the visible control is a BUTTON
+  (aria-label "Degree … Required") with a HIDDEN backing input — trusted click on the
+  button opens the menu but it auto-closes across MCP roundtrips; the commit is ONE
+  in-page IIFE: `btn.focus(); btn.click()` (plain el.click() on the BUTTON works —
+  clicking the hidden input does nothing), await 900ms, scan `[role=listbox]`
+  `[role=option]`, exact-text pick, verify button aria-label flips
+  ("Degree Associates Required") + backing input carries the catalog id.
+- **School typeahead STILL DEAD (unchanged):** menu mounts only via trusted
+  browser_click + browser_type + browser_press_key ArrowDown executed in ONE execute
+  program (inter-call gaps of seconds close it; same-execute gap ~ms survives).
+  "East Central" → "No Items.", "Other" → "No Items." (hatch still absent).
+  Synthetic per-char prototype-setter input events fire ZERO catalog requests
+  (in-page fetch/XHR instrumentation captured nothing) — only real typing triggers
+  the search. 3 fresh mechanisms this walk, same conclusion: park-blocked, browser
+  stays OPEN (client-side edits die on close).
+- **Never delete+re-upload the resume chip mid-flow when the section can't save** —
+  the chip is server-side state; delete may POST immediately while the re-upload stays
+  client-side → a bounce loses the attachment entirely. Byte-diff between the chip's
+  upload and today's staged export is a render-timestamp artifact of the same clone;
+  swap only after the section saves.
+- Repair source: clone bullet lines extracted programmatically (split on '<li', cut to
+  first '>', stripTags, entity decode, '- ' prefix, join real newlines) — never
+  transcribe HTML by hand; verify lengths head+tail after every browser_fill.
+
+## CATALOG VERDICT (2026-12-11 06:48, definitive — tenant reference-data dead)
+
+- **Root cause found: the school catalog is an EMPTY ARRAY server-side.**
+  `GET /wday/calypso/cxs/jobapplication/schumacher/schools` → 200 `[]` (resource-timing
+  shows the widget fetches the FULL catalog once at step mount, then filters
+  client-side — why typing fires zero requests and every query shows "No Items.").
+  All 11 query-param variants (`?searchText=` East Central College/East Central/Central/
+  University/Other/a, `?q=`, `?query=`, `?name=`, `?filter=`, `?limit=`) → 200 `[]`.
+  POST base → 400 HTTP_400. The "Other - School Not Found" hatch is itself a catalog
+  entry — absent because the data is empty. **Unfillable by anyone, agent or human.**
+- **Contrast proof the service/widget work:** sibling endpoint
+  `/values/educations/degrees?country=<id>` returns a populated 8-entry catalog
+  (No Degree/GED/High School/Associates/Bachelors/Masters/…) — Associates committed
+  from it. Only the schools reference table is empty (tenant config gap).
+- **Capture gotcha (cost one false negative):** patchright browser_evaluate runs in an
+  ISOLATED world — fetch/XHR patches there never see main-world app traffic (netlog
+  read empty while requests were actually flying). Authoritative capture = 
+  `performance.getEntriesByType('resource')` (browser-level, world-independent,
+  includes pre-instrumentation history). Evidence: `.staging/scp-health/catalog-netlog.json`.
+- **Phase-3 (ydotool OS typing) correctly skipped:** the widget is load-all-then-filter —
+  there is no server round-trip for OS-level typing to trigger; CDP trusted per-char
+  typing is DOM-indistinguishable from OS input. Menu mounted fine ("No Items." for
+  full exact string) — the widget works, the data doesn't.
+- Park-blocked FINAL on this tenant pending tenant-side fix / recruiter email / req
+  skip. Browser left open (client-side step-2 state intact: 9/9 descriptions +
+  Degree=Associates + resume chip). Screenshots: noitems-{east-central-college,other,
+  university}.png + verdict-park-state.png.
+- **(2026-12-11) Recruiter route is now the DEFAULT action on this verdict** — playbook
+  section "Workday unfillable-field fallback — recruiter route": diagnose (this ladder),
+  find the req's LinkedIn job-poster (snippets/linkedin-lookup/01), draft Josh's
+  template, park at pre-send with resume attachment for Josh (snippets/linkedin-dm/19).
