@@ -246,9 +246,9 @@
     // Boards rate-limit (LinkedIn 429s ~1min); set HTTPS_PROXY here if ever needed.
     "jobspy": {
       "type": "local",
-      // mcp-jobspy 1.5.0 (this cycle) speaks the this cycle protocol; the old
+      // mcp-jobspy 1.5.0 (2026-11-30) speaks the 2026-07-28 protocol; the old
       // "protocol": "legacy" pin broke the handshake when @latest upgraded
-      // past 1.4.1 (connect failed: "server supports this cycle"). Needs
+      // past 1.4.1 (connect failed: "server supports 2026-07-28"). Needs
       // `opencode reload` after edits here; the config watch doesn't recover
       // the stale connection.
       "command": ["uvx", "mcp-jobspy@latest"],
@@ -515,7 +515,7 @@
   },
   // Built-in generate_image tool default: Z.AI GLM-Image on the standard
   // (pay-as-you-go) API. Billed against the standard z.ai balance — coding-plan
-  // quota never covers image gen. NOTE (this cycle): the built-in tool itself
+  // quota never covers image gen. NOTE (2026-12-01): the built-in tool itself
   // fails for zai ("zai/zai-images does not support n" — openai-compatible
   // image client bug); skills/image-generation/ carries the working direct-REST
   // recipe. Registry quirk: `opencode models` may not list the image models,

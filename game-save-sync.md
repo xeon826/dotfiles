@@ -1,6 +1,6 @@
 # Game save sync — syncthing mesh (desktop ↔ Steam Deck ↔ phone)
 
-Set up this cycle. Steam-cloud-style save sync for faugus-launched games with no cloud service involved: one syncthing folder shared by three devices, plus per-game symlinks from each faugus prefix into that folder. Saves sync continuously; the always-on phone intermediates the "play on A, power off, boot B" handoff.
+Set up 2026-12-06. Steam-cloud-style save sync for faugus-launched games with no cloud service involved: one syncthing folder shared by three devices, plus per-game symlinks from each faugus prefix into that folder. Saves sync continuously; the always-on phone intermediates the "play on A, power off, boot B" handoff.
 
 ## Architecture
 
@@ -74,7 +74,7 @@ Placeholder → prefix mapping (`<prefix>/drive_c/users/steamuser/` unless noted
 
 Caveats:
 
-- Don't use `ludusavi find` / `ludusavi backup` for this on Linux: both drop `os: windows`/store-gated entries and know nothing about GSE Saves, so they return nothing usable (verified this cycle via `find --api` and `backup --preview --api --wine-prefix` against the Onimusha prefix).
+- Don't use `ludusavi find` / `ludusavi backup` for this on Linux: both drop `os: windows`/store-gated entries and know nothing about GSE Saves, so they return nothing usable (verified 2026-12-06 via `find --api` and `backup --preview --api --wine-prefix` against the Onimusha prefix).
 - The manifest is crowd-sourced and misses secondary backup rings (e.g. Onimusha's `Documents/CAPCOM/OnimushaWotS/`) — the script prints manual sweep commands; always run them before wiring.
 - `registry:` entries are not symlink-syncable; the script lists them for manual handling.
 - A game missing from the manifest can be added as a custom entry in ludusavi's config (GUI → custom games); `manifest show` includes custom entries, so the script picks it up.
