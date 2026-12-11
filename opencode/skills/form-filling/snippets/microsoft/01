@@ -39,7 +39,7 @@ nohup /usr/local/bin/helium --ozone-platform=x11 \
 #    - "Enter information" opens a prefilled create-profile form (first/last/phone/country from
 #      the parse). Preferred First name set to "Josh" (answer bank) → Submit → account becomes
 #      "<name>". NOTE: account display name derives from the Google identity initially
-#      ("Xeon826 Xeon826") — fixed by this form.
+#      ("<account-name>") — fixed by this form.
 
 ## 4. Application form (single long page /careers/apply?pid=…; 6 nav sections):
 #    Application location(s) | Resume | Contact Information | Candidate questions |

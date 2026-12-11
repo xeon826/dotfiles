@@ -1,4 +1,4 @@
-# wd5 via agent-browser MCP — silent-drop doctrine + recipes (mtb.wd5 R91690, this cycle)
+# wd5 via agent-browser MCP — silent-drop doctrine + recipes (mtb.wd5 <req-id>, this cycle)
 
 Era: agent-browser MCP attached to real Helium (env-CDP attach; wizard tab held via
 `tab_switch({tab:"t3"})`). All refs regenerate every render — always re-snapshot.

@@ -1,4 +1,4 @@
-# Phenom hvhapply (<employer> join.<employer-careers-domain>.com) — fill recipe
+# Phenom hvhapply (<employer> join.<employer-careers-domain>) — fill recipe
 
 Verified this cycle, <employer> Experiences Sr Data Engineer (TWNTWDUS10161966EXTERNALENGLOBAL),
 agent-browser MCP on fills-Helium. Parked at terminal Submit gate (Josh submits).
@@ -7,8 +7,8 @@ agent-browser MCP on fills-Helium. Parked at terminal Submit gate (Josh submits)
 
 - Glassdoor "Apply on employer site" click DEAD-ENDS when logged out (no chain, no modal,
   no new tab; ATS URL absent from page HTML + RSC flight payload). Don't fight it —
-  websearch the canonical req → <employer-careers-domain>.com posting → its "Apply Now" href is the
-  Phenom apply URL: `join.<employer-careers-domain>.com/global/en/apply?jobSeqNo=...` which 302s to
+  websearch the canonical req → <employer-careers-domain> posting → its "Apply Now" href is the
+  Phenom apply URL: `join.<employer-careers-domain>/global/en/apply?jobSeqNo=...` which 302s to
   `/global/en/hvhapply?...` (high-volume single-page-per-stage wizard).
 
 ## Flow shape (4 stages + terminal gate)

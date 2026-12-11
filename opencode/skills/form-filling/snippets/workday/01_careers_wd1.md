@@ -1,6 +1,6 @@
 # Workday candidate careers site (wd1 SPA: `<tenant>.wd1.myworkdayjobs.com/<Site>`) — <employer> fill, this cycle <tracker-row>
 
-Proven on agent-browser MCP (fills-Helium, port 9223), <employer> "Software Engineer 1" R0176224.
+Proven on agent-browser MCP (fills-Helium, port 9223), <employer> "Software Engineer 1" <req-id>.
 Tenant: `pae` (<employer> runs it). Careers site is Phenom (`<employer-careers-domain>`) but the
 Workday application lives on the wd1 careers SPA. Parked at step 3 (segmented-date blocker, below).
 
@@ -18,7 +18,7 @@ Workday application lives on the wd1 careers SPA. Parked at step 3 (segmented-da
 - Req lookup via the site's CXS API from page context:
   `fetch('/wday/cxs/<tenant>/<employer-board-slug>/jobs', {method:'POST', credentials:'include',
   headers:{'Content-Type':'application/json'}, body: JSON.stringify({appliedFacets:{}, limit:10,
-  offset:0, searchText:'R0176224'})})` — hit has `externalPath` `/job/<loc>/<slug>_R0176224`;
+  offset:0, searchText:'<req-id>'})})` — hit has `externalPath` `/job/<loc>/<slug>_R0176224`;
   full URL = site root + externalPath; apply = + `/apply` (renders "Start Your Application" with
   Autofill with Resume / Apply Manually / Use My Last Application anchors — plain hrefs, direct
   nav works when the anchors ignore trusted clicks).

@@ -1,5 +1,5 @@
 # Use on: AppOne apply flows (apply.appone.com, Paychex-powered; Angular kui-* custom elements).
-# PROVEN this cycle (NQS #<n> — full wizard: auto-import, personal, education, references).
+# PROVEN this cycle (NQS #<tracker-row> — full wizard: auto-import, personal, education, references).
 #
 # Recipe A — kui_click: kui-* shadow roots are pass-through <slot>; native button
 #   queries find nothing. Click the light-DOM child directly (host.querySelector('button')

@@ -70,7 +70,7 @@ confirmed ARMED for sign-in AND every wizard save.
   `personalInfoUS--ethnicity`, `source--source`) but option ids are per-mount — always dump-and-pick,
   never reuse cached option ids. Digit-leading ids need `[id="…"]` selectors.
 
-## This tenant's wizard shape + parse damage (<tenant> wd1, R8078)
+## This tenant's wizard shape + parse damage (<tenant> wd1, <req-id>)
 
 - Route: CXS searchText resolves externalPath → `/job/…/apply/autofillWithResume`. Authed entry
   merges Create Account away: **7 steps**; after any reload the wizard re-enters at step 1 of **6**

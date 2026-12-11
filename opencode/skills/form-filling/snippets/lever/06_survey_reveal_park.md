@@ -1,4 +1,4 @@
-# Lever deltas — <employer> Financial SE (this cycle, row via orchestrator, parked AT SUBMIT)
+# Lever deltas — <employer> Financial SE (this cycle, row via orchestrator, parked at submit)
 
 Board: jobs.lever.co/<employer>-inc, guest apply. Recipe base: `lever/01`–`05`.
 

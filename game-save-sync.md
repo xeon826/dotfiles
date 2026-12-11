@@ -13,7 +13,7 @@ Set up this cycle. Steam-cloud-style save sync for faugus-launched games with no
 - Syncthing folder ID: `ktivv-xlrpb` ("game-saves"), shared by all three devices.
 - Deck device ID `P2MRX3F-…`, desktop `DY4FCVM-…`, phone `IGOAYXR-…` (older IDs `5EGPEZB…`/`AF35M3L…` in the configs are dead pre-reinstall entries).
 - The phone is the intermediary: it always has the latest saves, so "PC off before Deck on" (or the reverse) still hands off correctly.
-- Deck syncthing survives SteamOS updates because it is a flatpak; it is reached over ssh as `deck@steamdeck.local` (mDNS — use its LAN IP if resolution flakes) or `deck@<deck-lan-ip>`.
+- Deck syncthing survives SteamOS updates because it is a flatpak; it is reached over ssh as `deck@steamdeck.local` (mDNS — use its LAN IP if resolution flakes) or `deck@$DECK_LAN_IP`.
 
 ## Save-location reality (Goldberg/GSE emu)
 

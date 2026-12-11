@@ -1,4 +1,4 @@
-# Use on: wd5 date fields (From/To MM/YYYY). PROVEN this cycle (<employer> R37059 fill).
+# Use on: wd5 date fields (From/To MM/YYYY). PROVEN this cycle (<employer> <req-id> fill).
 #
 # FAILURE RECORD (do not retry these):
 # - type_text into a date spininput: silently IGNORED — value unchanged even

@@ -1,5 +1,5 @@
 # Use on: wd5 My Experience. Rebuild the work-history section after a wipe.
-# PROVEN this cycle (<employer> R37059): deleting duplicate rows + section save
+# PROVEN this cycle (<employer> <req-id>): deleting duplicate rows + section save
 # committed an EMPTY work section (full-replacement drop — Review showed
 # "Work Experience: No Response"). Rebuilt 10 rows from resume texts; the
 # rebuild survived the next save ONLY after the date post-pass (09) bound

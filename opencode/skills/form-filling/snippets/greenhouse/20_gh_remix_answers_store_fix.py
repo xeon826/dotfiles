@@ -1,5 +1,5 @@
 # Greenhouse NEW UI (remix-css): answers-store dispatch fix — the REQUIRED follow-up
-# to 18_react_select_fiber.py. Proven this cycle Coinbase #<n> (Josh's Submit got
+# to 18_react_select_fiber.py. Proven this cycle <employer> #<tracker-row> (Josh's Submit got
 # "This field is required." on ALL 12 question selects even though every control
 # DISPLAYED its committed value).
 #
@@ -19,7 +19,7 @@
 # answers object (spread preserves File refs for resume/cover_letter) and dispatch
 # {} on the errors hook.
 #
-# PROVEN UPDATE (this cycle <employer> #<n>): direct `ansNode.memoizedState = fixed`
+# PROVEN UPDATE (this cycle <employer> #<tracker-row>): direct `ansNode.memoizedState = fixed`
 # assignment reads back correct but is CLOBBERED by the next React re-render (any
 # change event triggers one) — Submit then flagged required selects 'not populated'
 # though displays looked filled. MUST dispatch: `ansNode.queue.dispatch(prev =>

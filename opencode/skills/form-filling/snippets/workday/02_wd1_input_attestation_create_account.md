@@ -116,5 +116,5 @@ CDP clicks (`plain` + `human: true`) on the disarmed handler;
 Chrome's native paste here — fields stayed empty).
 **Worked:** Josh hand-typed + hand-pasted credentials + hand click (fired ×2).
 
-Context: <tracker-row> (<employer>, req R8078); the account exists since this cycle —
+Context: <tracker-row> (<employer>, req <req-id>); the account exists since this cycle —
 resume path is sign-in → `/apply/autofillWithResume` → 8-step wizard.

@@ -1,5 +1,5 @@
 # Use on: Dayforce CANDIDATEPORTAL buttons + apply flow. PROVEN this cycle
-# (MoneyGram req 677 — Apply button, "Apply without an Account", wizard Next/
+# (MoneyGram req <req-id> — Apply button, "Apply without an Account", wizard Next/
 # Previous/Submit, acknowledgment checkbox).
 #
 # FAILURE RECORD (do not retry on Dayforce):

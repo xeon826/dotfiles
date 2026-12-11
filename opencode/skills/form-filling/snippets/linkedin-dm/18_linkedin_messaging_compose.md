@@ -1,6 +1,6 @@
 # LinkedIn messaging overlay — compose + send InMail/message (browsermcp or browser-harness js())
 
-PROVEN this cycle (<employer> #<n> CTO InMail, sent 02:26 ET, verified in-thread).
+PROVEN this cycle (<employer> #<tracker-row> CTO InMail, sent 02:26 ET, verified in-thread).
 Surface: linkedin.com/messaging/compose overlay opened from a profile "Message"
 link. The whole messaging UI lives inside an IFRAME — element refs from the
 agent tool resolve cross-frame, but raw `document.querySelector` does NOT.

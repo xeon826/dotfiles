@@ -36,7 +36,7 @@ in the filename = upload moment). Read-only; useful for the keep-vs-withdraw+rea
 
 - iCIMS apply landing `/jobs/<req>/login` renders the email+consent gate (not a dead-req
   page). Dead-req pages and 404s look different.
-- Jibe employer board search API: `GET https://github.careers/api/jobs?keywords=<req#>`
+- Jibe employer board search API: `GET https://<employer-careers-domain>/api/jobs?keywords=<req#>`
   → `{jobs:[{data:{req_id,title,location,...}}]}`. **Rows nest under `.data`** — read
   `j.data.req_id`, NOT `j.id` (j.id is null; a naive `.id` read produces false-miss).
   `GET /api/jobs/<req>` is a 404 HTML page — no REST detail endpoint (don't use it as a

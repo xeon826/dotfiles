@@ -1,4 +1,4 @@
-# Breezy HR on the patchright surface — <employer> FDE (<tracker-row>, this cycle, parked AT SUBMIT)
+# Breezy HR on the patchright surface — <employer> FDE (<tracker-row>, this cycle, parked at submit)
 
 Surface: patchright MCP (headed real Chrome, persistent profile `~/.config/patchright-fills`).
 Form: `<co>.breezy.hr/p/<slug>/apply` — single-page AngularJS, no account, **no server-side

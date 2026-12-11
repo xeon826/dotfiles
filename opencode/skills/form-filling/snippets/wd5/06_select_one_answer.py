@@ -1,6 +1,6 @@
 # Use on: wd5 Application Questions. Answer one mapped Select One (from 05_select_one_map.py)
 # by its index in the mapped list: click to open, read rendered options, trusted-click
-# the target, verify the chip text. PROVEN this cycle (<employer> R37059): open ->
+# the target, verify the chip text. PROVEN this cycle (<employer> <req-id>): open ->
 # [role=option] enumeration -> exact-text option click bound the answer (verified by
 # the forward Review render: work-auth Yes, sponsorship No, agency No, contact Email).
 # CAVEATS (both hit us):

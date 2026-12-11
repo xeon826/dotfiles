@@ -1,4 +1,4 @@
-# AOCS apply-link dead-end adjudication (Beehive AI <tracker-row>, this cycle — NO fill)
+# AOCS apply-link dead-end adjudication (<employer> <tracker-row>, this cycle — NO fill)
 
 Pattern: Indeed AOCS "Apply on company site" registers the employer's own MARKETING
 JD page as the apply URL. Following the chain to its landing does NOT mean an apply
@@ -17,13 +17,13 @@ Order used (~12 calls, all reusable):
 // display-only page signature: 0 forms / 0 inputs / 'apply' NOT_FOUND
 ```
 2. Screenshot BOTH the careers listing AND the JD detail page (image-styled CTAs never
-   appear in innerText). Beehive Wix site: listing = "Learn more" links only; JD detail =
+   appear in innerText). <employer> Wix site: listing = "Learn more" links only; JD detail =
    pure prose. Both visual + DOM evidence.
 3. Re-grep the viewjob page for `[data-testid="viewjob-apply"]` href — a FRESH `vjtk`
    token each render proves the posting is ALIVE independently of the broken apply path
    (liveness ≠ fillability).
 4. JSON-LD `application/ld+json` for `directApply` / `applicationContact` (absent here).
-5. Aggregator shells: jobs.tryclub.com re-hosts the JD ("Source: Beehive"); its
+5. Aggregator shells: jobs.tryclub.com re-hosts the JD ("Source: <employer>"); its
    "Apply as a guest this time" LOOPS BACK to the Indeed viewjob; the real path is a
    third-party (tryme.co) account signup — never apply through a 3P recruiter account.
    **Recruiter-portal LIVE variant (Goliath Partners <tracker-row>, this cycle — STOP by brief,
@@ -52,7 +52,7 @@ done
    Claim this page". Job links on the company overview page are "similar jobs" recs from
    other companies — do not mistake them for the company's board.
 8. LinkedIn: jobspy 429s without a proxy; websearch hits for the company name may be
-   unrelated lookalikes (Beehive Fintech / The Beehive ≠ Beehive AI). Josh signed-in
+   unrelated lookalikes (<employer> Fintech / The <employer> ≠ <employer>). Josh signed-in
    check remains available to the human.
 
 Verdict rule: apply path absent across ≥3 independent paths = unfillable lane →

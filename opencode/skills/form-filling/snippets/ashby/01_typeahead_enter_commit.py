@@ -1,4 +1,4 @@
-# Ashby typeahead — exact-commit recipe (<employer> #<n>, this cycle).
+# Ashby typeahead — exact-commit recipe (<employer> #<tracker-row>, this cycle).
 #
 # TRAP (hit live, cost one wrong commit): typing auto-highlights the FIRST
 # option (aria-selected=true). ArrowDown ADVANCES off it and Enter then

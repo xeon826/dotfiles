@@ -29,9 +29,9 @@ alias grep='grep --color=auto'
 alias loopback-audio-for-steamlink="pw-loopback --capture-props='media.class=Audio/Sink' --playback-props='node.name=steamlink_sink'"
 alias rvm='rbenv'
 alias epsxe-scrcpy='scrcpy -f --crop 1080:1920:0:380'
-alias connect-to-dualsense='bluetoothctl remove <dualsense-mac>; bluetoothctl power on; bluetoothctl discoverable on; bluetoothctl scan on; bluetoothctl pair <dualsense-mac>; bluetoothctl trust <dualsense-mac>;'
-alias connect-to-phone='adb connect <phone-adb-host>';
-alias connect-to-tjt='TERM=xterm-256color ssh -p <ssh-port> <ssh-target>;'
+alias connect-to-dualsense='bluetoothctl remove $DUALSENSE_MAC; bluetoothctl power on; bluetoothctl discoverable on; bluetoothctl scan on; bluetoothctl pair $DUALSENSE_MAC; bluetoothctl trust $DUALSENSE_MAC;'
+alias connect-to-phone='adb connect $PHONE_ADB_HOST';
+alias connect-to-tjt='TERM=xterm-256color ssh -p $TJT_SSH_PORT $TJT_SSH_DEST;'
 alias s='sgpt'
 alias s1='sgpt --chat conversation_1'
 alias s2='sgpt --chat conversation_2'

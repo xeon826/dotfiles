@@ -1,4 +1,4 @@
-# Indeed SmartApply member-session variant — attestation-page wedge + fiber store walk (this cycle, <employer> #<n>, parked at review)
+# Indeed SmartApply member-session variant — attestation-page wedge + fiber store walk (this cycle, <employer> #<tracker-row>, parked at review)
 
 Companion to `30_smartapply_review_draft_mechanics.md` (draft state, iframe review, submit enablement).
 Surface: fills-Helium (mcp-fills wrapper), agent-browser MCP. patchright is BLOCKED on indeed.com

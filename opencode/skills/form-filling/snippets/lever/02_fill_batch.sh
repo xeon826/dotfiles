@@ -1,5 +1,5 @@
 # Lever fill batch — agent-browser CLI on the attached session (Helium env route).
-# Proven this cycle <employer> #<n> (filled clean; skipped at submit — hCaptcha gate, see ledger).
+# Proven this cycle <employer> #<tracker-row> (filled clean; skipped at submit — hCaptcha gate, see ledger).
 # Full attach recipe: SKILL.md §1 + Helium attach troubleshooting block.
 # zsh gotcha: B="agent-browser --session helium" does NOT word-split — use a function.
 export AGENT_BROWSER_CDP="ws://127.0.0.1:<port><ws-path>"   # re-read DevToolsActivePort EVERY session

@@ -41,6 +41,7 @@ Code Mode `execute` arg serialization can break on large combined programs — h
 ## Self-update loop (do this before finishing, every session)
 
 - **Form-filling learnings** (new widget behavior, ATS quirks, recipes that worked/failed) → the `form-filling` skill per its §8 maintenance rule, plus working snippets to `snippets/` with the README ledger. Keep entries terse; the skill must stay loadable in one read.
+- **PII hygiene (public repo):** never write applicant identity (legal name, phone, emails, LinkedIn slug, home city/state/ZIP) or application metadata (employer names, session dates, tracker rows, outcomes) into this skill/snippets — use placeholders (<legal-name>, <phone-e164>, <primary-gmail>, <answer-bank-email>, <linkedin-slug>, <home-city-state-zip>, <employer>). Applies to snippets, SKILL entries, and this directive.
 - **Directive-level learnings** (rails that misfired, recurring workflow gaps, report-format misses — things about how YOU operate, not how forms behave) → edit this file (`agent/form-filler.md`) so future invocations stay consistent. Do not copy form doctrine here; the skill owns it.
 - A documented recipe failed → revise it in the same session; failures recorded so they are never retried.
 

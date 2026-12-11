@@ -1,5 +1,5 @@
 # Use on: Dayforce CANDIDATEPORTAL file uploads (Resume / Cover Letter / Additional
-# Documents `INPUT[file]` fields). PROVEN this cycle (MoneyGram req 677 — both PDFs).
+# Documents `INPUT[file]` fields). PROVEN this cycle (MoneyGram req <req-id> — both PDFs).
 #
 # Recipe: CDP DOM.getDocument -> DOM.querySelector -> DOM.setFileInputFiles.
 # The Runtime.evaluate + DOM.requestNode objectId path FAILS here ("Could not

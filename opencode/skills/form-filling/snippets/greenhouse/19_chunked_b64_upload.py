@@ -1,5 +1,5 @@
 # In-page file upload WITHOUT CDP — chunked base64 -> File -> DataTransfer.
-# Proven this cycle Coinbase GH fill (resume + cover letter, byte-exact).
+# Proven this cycle <employer> GH fill (resume + cover letter, byte-exact).
 # Use when cdp() is broken (sessionId errors on all domains) and upload_file()
 # is unavailable/failing. The change event fires React's onChange with real
 # File objects; staging proof = filename chip renders + size matches local.

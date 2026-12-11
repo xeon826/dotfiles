@@ -6,7 +6,8 @@
   "keybinds": {
     "session.rename": "none",
     "agent.cycle": "tab",
-    "agent.cycle.reverse": "shift+tab"
+    "agent.cycle.reverse": "shift+tab",
+    "session.toggle.thinking": "alt+t"
   },
   "plugins": [
     {

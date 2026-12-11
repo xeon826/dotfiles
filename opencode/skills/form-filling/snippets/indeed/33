@@ -1,6 +1,6 @@
 # indeed/33 — applybyapplyablejobid: armed-review resume swap + letter (this cycle, <tracker-row>, parked)
 
-## Variant shape (Harness/Giving, member-session, fresh iaUid entry)
+## Variant shape (<employer>, member-session, fresh iaUid entry)
 - Entry: viewjob `a[data-testid=viewjob-indeed-apply]` → navigate anchor href directly (JS click no-ops) → preflight-check.
 - Preflight cards: Contact / Resume (chip + "Section incomplete" flag even when a file is staged) / Employer questions "N of M Autofilled". Single Continue button routes to the INCOMPLETE section; flow: preflight → questions/1 → review (resume module NEVER renders in the walk).
 - questions/1 = whole screener on this variant: Pronouns (optional text), Current company* (prefill = previous response; verify vs resume work history), Location (city only)*, LinkedIn link*. Then Continue jumps STRAIGHT to review-module (100%).
@@ -27,7 +27,7 @@ Compare size+sha256 vs local `sha256sum` of the staged lane-private file. 11th c
 - **Append trap (this cycle <tracker-row> repair): MCP type clear:true SILENTLY NO-OPPED on this Mosaic textarea — the "replace" pasted ONTO the old text (1295+1300=2595, counter read 2595 — the read-back line-map caught the fusion). Repair: in-eval native-setter clear (`Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'')` + input event) → verify len 0 + counter 0 → re-paste → full-value read-back EXACT-EQUALITY vs canonical + per-line length map (catches append/fusion instantly). Always diff the full value, never trust length alone (a wrong-append can coincidentally match no expected length but line structure is the tell).**
 - Letter renders under Supporting documents on the review.
 
-## ARMED-REVIEW HAZARD (row-688 doctrine, reinforced)
+## ARMED-REVIEW HAZARD (<tracker-row> doctrine, reinforced)
 - On this variant Submit is ENABLED at first render (disabled:false, pe:auto) with 2 reCAPTCHA Enterprise iframes mounted — the invisible challenge can pass ANY time and fire the submit. A fully-valid review = live bomb.
 - Work order: swap resume FIRST (Edit navigates away = defuses), letter SECOND, gates THIRD (byte-proof, parsed-content canaries in ONE eval), then screenshot + button state + tab list and HAND OFF IMMEDIATELY. Zero wait-polls on review.
 

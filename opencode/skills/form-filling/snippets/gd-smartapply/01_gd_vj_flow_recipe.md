@@ -228,6 +228,17 @@ A parked gd_vj review tab can disappear because **Submit already happened** (sub
 - Letter render verified on the forward review render by content anchors (all paragraphs + signature block + 3 contact lines back-to-back); `Supporting documents` is the LAST review section — nothing un-filled behind it.
 - reCAPTCHA = 4 frames mounted, Submit `disabled:true` in its pre-challenge cycle at park; no halt markers applied (nothing to release). 688 hands-off discipline held: no wait-polls after the final validity check.
 
+## this cycle <employer> deltas (<tracker-row>, tenth+ gd_vj run — recipe held, parked at review, `.staging/<employer>/review-park.png`)
+
+- **Sliced-name fill bug (cost 2 failed calls):** inventory dumps that display field names via `name.slice(...)` give TRUNCATED names — exact-equality fill/lookup on them misses silently (returned MISSING with no error). Fix: re-query full names before filling, or match with `indexOf(prefix) === 0` (prefix), never `=== truncated`.
+- **Radio-group verify bug:** `radios.find(r => r.name.indexOf(prefix) === 0)` returns the FIRST radio in the group (usually the Yes option) — verifying a No answer on it reads STATE_DRIFT. Scope radio verification by `value` (`=== '0'`), not by group-first.
+- Same-tab entry ×3 (<employer>, <employer>, <employer>): Easy Apply JS-click navigates the BOUND tab; no re-bind needed; sibling-lane tabs in the same browser are off-limits (origin guard on every eval).
+- Shape variance (this employer): NO EEO/demographic module (questions/3 → review directly); NO years/degree fields; salary = plain text input; start date = free text ("Two weeks from offer" bound fine); 2 REQUIRED essays + 3 required certification radios (privacy Confirm / accommodation I understand ×2) + REQUIRED AI-notetaker Yes/No → answered **No** per the AI/recording-opt-in consent rail (asterisk forces an answer, not a Yes).
+- Letter slot present (Supporting documents → Add → top-level nav to additional-documents); "Write a cover letter" radio pre-checked; atob b64 paste byte-exact first-try (1646/1646, 16 LF, sig + contact-block anchors) — dash-safe by construction.
+- Byte-proof 12th consecutive: in-frame fetch Download + crypto.subtle SHA-256 = 163,703 B exact match.
+- Render carried master prose with "owner"/"Own the reliability"/"Owned AWS infrastructure" (summary + projects + work rows) — master content, FLAG at handoff only, never a lane rewrite.
+- Park: Submit `disabled:true` in top doc + 3 reCAPTCHA Enterprise frames (2 anchors + bframe); no halt markers applied (P&T precedent held); flag invisible-captcha auto-arm for Josh.
+
 ## Failed / do-not-retry (accumulated)
 
 - Clicking **"Upload a different file"** (or any styled upload button) BEFORE the upload
@@ -368,7 +379,7 @@ A parked gd_vj review tab can disappear because **Submit already happened** (sub
 ## this cycle <employer> deltas (<tracker-row>, seventh gd_vj run — recipe held, new shapes)
 
 - Easy Apply on this listing = `BUTTON[data-test="easyApply"]` (`applyButton` absent; <employer> selector re-proven).
-- patchright on glassdoor.com → HTTP 403 `__cf_chl_rt_tk` "Security | Glassdoor" (Draft Sharks lesson re-proven live) — GD legs stay on fills-Helium.
+- patchright on glassdoor.com → HTTP 403 `__cf_chl_rt_tk` "Security | Glassdoor" (<employer> lesson re-proven live) — GD legs stay on fills-Helium.
 - **Resumed draft landed STRAIGHT at review-module (100%) with a WRONG resume pre-attached** (last-used file-only PDF from a previous application — <employer>'s). Repair path proven: review-iframe Edit (`aria="Edit resume"`) → resume-selection → MCP upload on hidden `input[type=file]` → filename swaps in-place + "Uploaded just now" → Continue. Post-upload the radio labels AND `input.files` read EMPTY for ~3.5s (mid-render artifact) — settle, re-read, then diagnose; do not re-upload.
 - **agent_browser_type "Connection closed" (MCP server restart mid-call) ≠ paste failure**: the text had fully bound server-side — on reconnect verify textarea `value === expected` / length BEFORE re-typing.
 - This employer variant: NO screener questions at all (review = Contact / Resume / Supporting documents only) — years/pay/sponsorship/degree answers have nowhere to land; enter nothing, flag at handoff. Cover-letter slot present: paste → exact-length + counter + `ta.value === expected` readback (2118/2118, "2118 / 4000").

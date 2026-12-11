@@ -15,7 +15,7 @@ Posting liveness pre-check: `GET https://boards-api.greenhouse.io/v1/boards/<boa
 - Cover letter = file input `#cover_letter` + "Enter manually" pill button IN THE SAME SECTION;
   clicking it mounts `<textarea id="cover_letter_text">` (file input stays in DOM, harmless empty).
 - EEOC section (required): 4 comboboxes with NUMERIC ids (326/327/328/329 = gender/transgender/
-  race/veteran). Digit-leading → select via `[id="326"]`, never `#<n>`.
+  race/veteran). Digit-leading → select via `[id="326"]`, never `#<tracker-row>`.
 - Voluntary Self-ID section (optional): `#gender` `#hispanic_ethnicity` `#veteran_status`.
 - Required consent checkbox `#gdpr_demographic_data_consent_given_1` (GDPR demographic consent —
   agent-checkable, data-privacy consent class).

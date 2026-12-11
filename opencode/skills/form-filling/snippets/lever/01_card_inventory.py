@@ -1,6 +1,6 @@
 # Lever: server-side question inventory WITHOUT the browser — each custom-question
 # card embeds a JSON payload in a hidden input (value attr comes BEFORE name).
-# Proven this cycle <employer> #<n> fill (<employer-careers-domain> → jobs.lever.co/<employer>/<uuid>/apply).
+# Proven this cycle <employer> #<tracker-row> fill (<employer-careers-domain> → jobs.lever.co/<employer>/<uuid>/apply).
 # Usage: curl -sL <apply-url> -o page.html && python3 lever/01_card_inventory.py page.html
 import re, html, json, sys
 

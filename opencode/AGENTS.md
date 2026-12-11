@@ -4,12 +4,15 @@ Never `git commit` or `git push` on your own initiative — in any repo, includi
 
 ## Repo hygiene — this repo is PUBLIC
 
-`github.com/xeon826/dotfiles` is **public**; history was rewritten this cycle to strip
-personal data. Never commit identity literals (legal name, phone, email, street address,
-DOB, LinkedIn URL, personal domain, LAN IPs, project ids) to any tracked file. Applicant
-identity data lives ONLY in the gmaj application context; the Gmail account is
-`$PRIMARY_EMAIL` from `~/.zsh_api_keys`. Placeholders like `<primary-gmail>` /
-`<tailscale-serve-host>` resolve from env/keyring on the machine, not literals.
+`github.com/xeon826/dotfiles` is **public**; history was rewritten this cycle and again
+this cycle to strip personal data (git-filter-repo, force-pushed). Never commit identity
+literals (legal name, phone, email, street address/city, DOB, LinkedIn URL, personal
+domain, LAN IPs / MACs / device IDs, project ids, ssh user@host targets) or application
+metadata (employer names, session dates, tracker row numbers, outcomes) to any tracked
+file. Applicant identity data lives ONLY in the gmaj application context; the Gmail
+account is `$PRIMARY_EMAIL` from `~/.zsh_api_keys`. Placeholders like `<primary-gmail>` /
+`<tailscale-serve-host>` / `<employer>` resolve from env/keyring on the machine, not
+literals.
 
 ## DRY — "Every piece of knowledge must have a single, unambiguous, authoritative representation within a system" (Hunt & Thomas, The Pragmatic Programmer)
 

@@ -111,22 +111,22 @@ end
 
 # Function for dualsense connection
 function connect-to-dualsense
-    bluetoothctl remove <dualsense-mac>
+    bluetoothctl remove $DUALSENSE_MAC
     bluetoothctl power on
     bluetoothctl discoverable on
     bluetoothctl scan on
-    bluetoothctl pair <dualsense-mac>
-    bluetoothctl trust <dualsense-mac>
+    bluetoothctl pair $DUALSENSE_MAC
+    bluetoothctl trust $DUALSENSE_MAC
 end
 
 # Function for phone connection
 function connect-to-phone
-    adb connect <phone-adb-host>
+    adb connect $PHONE_ADB_HOST
 end
 
 # Function for SSH connection
 function connect-to-tjt
-    TERM=xterm-256color ssh -p <ssh-port> <ssh-target>
+    TERM=xterm-256color ssh -p $TJT_SSH_PORT $TJT_SSH_DEST
 end
 
 # Function for Django ipython shell

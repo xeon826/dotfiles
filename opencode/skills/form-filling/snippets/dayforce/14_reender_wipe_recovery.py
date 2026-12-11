@@ -1,5 +1,5 @@
 # Use on: Dayforce wizard instability — re-render wipes + verification doctrine.
-# PROVEN this cycle (MoneyGram req 677 — recovered a wiped contact block, a
+# PROVEN this cycle (MoneyGram req <req-id> — recovered a wiped contact block, a
 # clobbered address field, and a clobbered work-history row; verified via
 # back-nav committed review before submit).
 #

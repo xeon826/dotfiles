@@ -1,5 +1,5 @@
 # Use on: wd5 Resume/CV step (My Experience). Swap a stale prefilled resume chip for
-# the staged PDF. PROVEN this cycle (<employer> R37059) with one correction:
+# the staged PDF. PROVEN this cycle (<employer> <req-id>) with one correction:
 # upload_file() DOUBLE-FIRED on wd5 — one call produced TWO identical attachments
 # (visible as two chips on Review; recruiter-visible defect Josh caught).
 # MANDATORY post-upload check: count button[data-automation-id=delete-file];

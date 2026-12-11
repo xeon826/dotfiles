@@ -1,5 +1,5 @@
 # Use on: Ant Design Select widgets (Dayforce CANDIDATEPORTAL `INPUT[search]` fields).
-# PROVEN this cycle (MoneyGram req 677 fill — preferredContactMethod, country,
+# PROVEN this cycle (MoneyGram req <req-id> fill — preferredContactMethod, country,
 # state, how-heard, education country/state, phone-country rc_select).
 #
 # FAILURE RECORD (do not retry these):

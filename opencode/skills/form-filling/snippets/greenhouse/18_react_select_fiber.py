@@ -1,5 +1,5 @@
 # Greenhouse NEW UI (remix-css): react-select commit via React fiber — no menu needed.
-# Proven this cycle Coinbase fill. Every select on the new GH form is react-select
+# Proven this cycle <employer> fill. Every select on the new GH form is react-select
 # (select__input, aria-expanded, react-select-<field>-* live regions). Open-and-pick
 # FAILS: clicks/types only focus the control, synthetic mousedown/ArrowDown bounce
 # (isTrusted-gated). Commit directly through the fiber instead.
