@@ -71,3 +71,10 @@ CONFIG_DIR resolves through the symlink, so all paths below work.
   input field to `monitor = DP-3`.
 - Quickshell hot corners (`sidebar.cornerOpen.screenList`) are limited to
   DP-3 — configured on the quickshell side (see `quickshell/ii/AGENTS.md`).
+- `gather-windows` (dotbot: `scripts/gather-windows` → `~/.local/bin`) folds
+  every window outside the center decade into it (left +10, right −10, TV
+  −20) for wlvncc sessions — wayvnc serves only DP-3. `--restore` replays
+  the address→workspace map recorded at gather time
+  (`~/.local/state/gather-windows.json`, written only when a gather moved
+  something — one-level undo). Special workspaces are skipped; over ssh it
+  rediscovers `HYPRLAND_INSTANCE_SIGNATURE` itself.

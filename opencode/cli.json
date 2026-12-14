@@ -9,20 +9,7 @@
     "agent.cycle.reverse": "shift+tab",
     "session.toggle.thinking": "alt+t"
   },
-  "plugins": [
-    {
-      "package": "file:///home/dan/git_clones/opencode-voice",
-      "options": {
-        "endpoint": "https://api.deepseek.com/v1",
-        "model": "deepseek-v4-flash",
-        "apiKeyEnv": "DEEPSEEK_API_KEY",
-        "sttEndpoint": "https://api.openai.com/v1",
-        "sttModel": "gpt-4o-mini-transcribe",
-        "sttApiKeyEnv": "OPENAI_API_KEY"
-      }
-    },
-    "oh-my-opencode-slim"
-  ],
+  "plugins": ["oh-my-opencode-slim"],
   "diffs": {
     "wrap": "word"
   },

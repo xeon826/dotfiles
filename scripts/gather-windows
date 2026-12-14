@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# gather-windows — fold every window outside the center monitor's workspace
+# decade into it, for wlvncc sessions (wayvnc serves only DP-3, so side
+# monitors are invisible over VNC).
+#
+# Usage:
+#   gather-windows               gather off-decade windows onto the center
+#   gather-windows --restore     undo: replay recorded address→workspace map
+#   gather-windows --center MON  center monitor override (default: DP-3)
+#
+# Decade scheme (decades.lua): DP-2 1–10 · DP-3 11–20 · DP-1 21–30 (+ TV
+# 31–40 in "all" mode). Gather folds by decade offset: left ws 6 → 16,
+# right ws 23 → 13, TV ws 35 → 15 — the window keeps its SUPER+N muscle
+# memory on the center bar. Windows already in the center decade and
+# special workspaces (0.57 specials carry no workspace.id; their name is
+# "special:…") are left alone. Restore is a one-level undo: gather records
+# address→workspace to ~/.local/state/gather-windows.json only when it
+# moved something, and --restore replays it, skipping closed windows.
+#
+# Hyprland 0.57: hyprctl dispatch splices Lua (hl.dsp.*) and is async — no
+# compositor state re-read immediately after. The {window, workspace,
+# monitor, follow} move combo matches switch-monitors.sh relocation and
+# the quickshell overview DnD (both verified syntax on 0.57).
+
+set -euo pipefail
+
+CENTER="DP-3"
+MODE="gather"
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/gather-windows.json"
+
+usage() {
+  cat >&2 <<'EOF'
+usage: gather-windows [--restore] [--center MONITOR]
+  folds windows from side decades into the center monitor's decade
+  (default center: DP-3, the wayvnc output); --restore undoes the last
+  gather that moved something
+EOF
+}
+
+while (($# > 0)); do
+  case "$1" in
+    --restore) MODE="restore" ;;
+    --center) shift; CENTER="${1:?gather-windows: --center needs a monitor name}" ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "gather-windows: unknown argument '$1'" >&2; usage; exit 1 ;;
+  esac
+  shift
+done
+
+# Over ssh the Hyprland session env is missing — rediscover the instance.
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  sig="$(ls -t "${XDG_RUNTIME_DIR}/hypr" 2>/dev/null | head -n1 || true)"
+  if [[ -z "$sig" ]]; then
+    echo "gather-windows: no Hyprland instance in ${XDG_RUNTIME_DIR}/hypr" >&2
+    exit 1
+  fi
+  export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+fi
+
+# move_window <address> <workspace> [monitor]
+move_window() {
+  local addr="$1" ws="$2" mon="${3:-}" expr out
+  if [[ -n "$mon" ]]; then
+    expr="hl.dsp.window.move({window=\"address:$addr\", workspace=$ws, monitor=\"$mon\", follow=false})"
+  else
+    expr="hl.dsp.window.move({window=\"address:$addr\", workspace=$ws, follow=false})"
+  fi
+  if ! out="$(hyprctl dispatch "$expr" 2>&1)"; then
+    echo "gather-windows: move failed for $addr → ws $ws: $out" >&2
+    return 1
+  fi
+  return 0
+}
+
+monitors_json="$(hyprctl monitors -j)"
+clients_json="$(hyprctl clients -j)"
+
+# The center decade is whatever DP-3 is showing right now — that is what
+# VNC can see. Missing monitor (bigscreen mode) → jq prints "null"/empty.
+center_ws="$(jq -r --arg c "$CENTER" '.[] | select(.name == $c) | .activeWorkspace.id' <<<"$monitors_json")"
+if ! [[ "$center_ws" =~ ^[0-9]+$ ]]; then
+  echo "gather-windows: center monitor $CENTER not present — nothing to gather"
+  exit 0
+fi
+# Lock.qml parks monitors on huge temp workspace ids; never fold into those.
+if (( center_ws < 1 || center_ws > 100 )); then
+  echo "gather-windows: $CENTER active workspace id $center_ws looks like a lock-screen temp — run while unlocked" >&2
+  exit 1
+fi
+center_decade=$(( (center_ws - 1) / 10 ))
+
+if [[ "$MODE" == "restore" ]]; then
+  if [[ ! -f "$STATE_FILE" ]]; then
+    echo "gather-windows: no state file at $STATE_FILE — nothing to restore" >&2
+    exit 1
+  fi
+  live="$(jq -r '.[].address' <<<"$clients_json")"
+  restored=0 gone=0
+  while IFS=$'\t' read -r addr ws cls; do
+    [[ -n "$addr" ]] || continue
+    if grep -Fxq "$addr" <<<"$live"; then
+      if move_window "$addr" "$ws"; then
+        echo "ws → $ws ($cls)"
+        restored=$((restored + 1))
+      fi
+    else
+      echo "closed since gather: $cls (was ws $ws) — skipped"
+      gone=$((gone + 1))
+    fi
+  done < <(jq -r '.windows[] | [.address, (.workspace | tostring), (.class // "?")] | @tsv' "$STATE_FILE")
+  echo "restored $restored window(s), skipped $gone closed"
+  exit 0
+fi
+
+# Numeric workspace names only (skips special:…); fold each into the center
+# decade by its decade offset. Decade == center → already visible on VNC.
+rows="$(jq -r --argjson cd "$center_decade" '
+  .[]
+  | select((.workspace.name // "") | test("^[0-9]+$"))
+  | (.workspace.name | tonumber) as $ws
+  | ((($ws - 1) / 10) | floor) as $dec
+  | select($dec != $cd)
+  | [(.address // ""), ($ws | tostring), ((($ws - ($dec - $cd) * 10)) | tostring), (.initialClass // .class // "?")]
+  | @tsv
+' <<<"$clients_json")"
+
+moved=0
+state_entries=""
+if [[ -n "$rows" ]]; then
+  while IFS=$'\t' read -r addr ws target cls; do
+    [[ -n "$addr" ]] || continue
+    if move_window "$addr" "$target" "$CENTER"; then
+      echo "ws $ws → $target ($cls)"
+      state_entries+="$(jq -nc --arg a "$addr" --argjson w "$ws" --arg c "$cls" '{address:$a, workspace:$w, class:$c}')"$'\n'
+      moved=$((moved + 1))
+    fi
+  done <<<"$rows"
+fi
+
+if (( moved > 0 )); then
+  mkdir -p "$(dirname "$STATE_FILE")"
+  printf '%s' "$state_entries" | jq -s --arg c "$CENTER" '{center: $c, recorded: (now | floor), windows: .}' >"$STATE_FILE"
+  echo "gathered $moved window(s) onto $CENTER — undo with: gather-windows --restore"
+else
+  echo "nothing to gather — every window is already on $CENTER's decade"
+fi
