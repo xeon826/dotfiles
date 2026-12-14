@@ -18,6 +18,36 @@
 - `hyprctl keyword` is gone in 0.57 — it answers `unknown request`, so there is
   no runtime rule injection; rules must land in `rules.lua` and take effect via
   `hyprctl reload` (verified 2026-12-09 while probing a Xephyr window).
+- `hyprctl dispatch <name> <arg>` no longer accepts dispatcher-name strings —
+  the argument is spliced into Lua as `return hl.dispatch(<arg>)`. Pass
+  expressions: `movetoworkspacesilent T` →
+  `hl.dsp.window.move({workspace=T, follow=false})`; `movetoworkspace T` →
+  same without `follow`; `workspace T` → `hl.dsp.focus({workspace=T})`.
+- Env vars: `~/.config/hypr/hyprland/env.conf` is dead (only legacy
+  `hyprland.conf` sourced it) — live env is `hyprland/env.lua` (framework) +
+  `custom/env.lua` (overrides, via `hl.env(...)`).
+
+## GPU priority + NVIDIA suspend + VA-API
+
+Desktop is hybrid — RTX 4070 Ti SUPER (`nvidia-open-dkms`, PCI 01:00.0, all
+3 monitors wired to it) + Radeon 610M iGPU (`amdgpu`, PCI 10:00.0, zero
+connected outputs). NVIDIA is the primary renderer, pinned explicitly
+instead of relying on Aquamarine's default enumeration:
+
+- `/etc/udev/rules.d/90-gpu-dri-links.rules` creates stable symlinks
+  `/dev/dri/nvidia-dgpu` → card1 / `/dev/dri/amd-igpu` → card0 (matched by
+  PCI address, survives card renumbering).
+- `/etc/environment` sets `AQ_DRM_DEVICES=/dev/dri/nvidia-dgpu:/dev/dri/amd-igpu`.
+  AQ_* MUST be in the launch environment (SDDM → PAM → Hyprland); setting
+  them in `custom/env.lua` is too late — the DRM backend initializes before
+  config parsing (note in that file).
+- Suspend: `/etc/modprobe.d/nvidia.conf`
+  (`options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp`)
+  + `nvidia-suspend.service`/`nvidia-resume.service` enabled. NVreg params
+  apply at next module load (reboot); the dracut initramfs contains no
+  nvidia modules, so modprobe.d changes need no rebuild.
+- VA-API: `libva-nvidia-driver` installed +
+  `hl.env("LIBVA_DRIVER_NAME", "nvidia")` in `custom/env.lua`.
 
 ## Decade workspace scheme
 
